@@ -2,34 +2,36 @@ import React from 'react';
 
 function SkillCard({ title, description, icon, techStack }) {
   return (
-    <div className="col-12 col-md-6 mb-4">
-      <div className="card h-100 px-3 py-2 rounded-4" data-bs-theme="dark">
-        <div className="d-flex">
-          <img src={icon} className="skill-card-icon" alt={`${title} icon`} />
-          <div className="card-body d-flex flex-column">
-            <h5 className="card-title fw-bold fs-4 mb-3">{title}</h5>
-            <p className="card-text lh-base" style={{ textAlign: 'justify' }}>
-              {description}
-            </p>
-            <div className="d-flex flex-wrap gap-2">
-              <span className="me-2">Tech Stack: </span>
-              {techStack.map((tech, index) => (
-                <span
-                  key={index}
-                  className="badge rounded-pill bg-info"
-                  style={{
-                    fontFamily: 'monospace',
-                    fontSize: '12px',
-                  }}
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
+    <article className="group flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-6 transition-all duration-200 hover:border-zinc-700 hover:bg-zinc-900/70">
+      <div>
+        <div className="mb-4 flex items-center gap-3.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 p-2">
+            <img
+              src={icon}
+              alt={`${title} icon`}
+              className="h-7 w-7 object-contain"
+              loading="lazy"
+            />
           </div>
+          <h4 className="text-base font-semibold leading-snug text-zinc-100 group-hover:text-white">
+            {title}
+          </h4>
         </div>
+
+        <p className="text-sm leading-relaxed text-zinc-400">{description}</p>
       </div>
-    </div>
+
+      <div className="mt-5 flex flex-wrap gap-1.5 border-t border-zinc-800/70 pt-4">
+        {techStack.map((tech, index) => (
+          <span
+            key={index}
+            className="rounded-md border border-zinc-800 bg-zinc-950/80 px-2 py-0.5 font-mono text-[11px] text-zinc-300"
+          >
+            {tech}
+          </span>
+        ))}
+      </div>
+    </article>
   );
 }
 

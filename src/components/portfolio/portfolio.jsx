@@ -1,159 +1,165 @@
-import React, { useState, useEffect } from 'react';
-import './portfolio.css';
-import portfolioIlustration from '../../assets/undraw_programming_65t2.svg';
+import React, { useState, useMemo } from 'react';
+import { ArrowUpDown } from 'lucide-react';
 import projectsData from './projects.json';
 import ProjectCard from './projectcard';
 
+const FEATURED_TITLES = [
+  'Friend Recommendation System',
+  'Computy-AI Backend Service (REST API)',
+  'M&M Rental Backend Service (REST API)',
+];
+
+const FILTER_OPTIONS = [
+  { id: 'All', label: 'All' },
+  { id: 'Golang', label: 'Golang', matches: ['Golang'] },
+  { id: 'PHP', label: 'Laravel / PHP', matches: ['Laravel', 'PHP Native'] },
+  {
+    id: 'JS_TS',
+    label: 'TypeScript / React',
+    matches: ['TypeScript', 'React JS', 'Node.js'],
+  },
+  { id: 'Java', label: 'Java', matches: ['Java'] },
+  { id: 'Python', label: 'Python / ML', matches: ['Python'] },
+  {
+    id: 'Others',
+    label: 'IoT & Others',
+    matches: ['ESP32', 'Pawn Programming'],
+  },
+];
+
+function parseStartDate(dateStr) {
+  const startPart = dateStr.split(' - ')[0];
+  const parsed = new Date(startPart);
+  return Number.isNaN(parsed.getTime()) ? 0 : parsed.getTime();
+}
+
 function Portfolio() {
-  const [projects, setProjects] = useState([]);
-  const [sortOrder, setSortOrder] = useState('oldest');
-  const [filterProject, setFilterProject] = useState('All');
+  const [sortOrder, setSortOrder] = useState('newest');
+  const [activeFilter, setActiveFilter] = useState('All');
 
-  const filterParam = [
-    { param: 'All', display: 'All' },
-    { param: 'Golang', display: 'Golang' },
-    { param: 'Laravel', display: 'Laravel' },
-    { param: 'Java', display: 'Java' },
-    { param: ['PHP Native', 'Laravel'], display: 'PHP' },
-  ];
+  const featuredProjects = useMemo(
+    () =>
+      FEATURED_TITLES.map((title) =>
+        projectsData.find((p) => p.title === title)
+      ).filter(Boolean),
+    []
+  );
 
-  useEffect(() => {
-    processSortAndFilter();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sortOrder, filterProject]);
+  const filteredAndSortedProjects = useMemo(() => {
+    const selectedOption = FILTER_OPTIONS.find((f) => f.id === activeFilter);
 
-  const processSortAndFilter = () => {
-    let filteredProjects = [...projectsData];
+    const filtered =
+      activeFilter === 'All' || !selectedOption?.matches
+        ? [...projectsData]
+        : projectsData.filter((project) =>
+            selectedOption.matches.some((tech) =>
+              project.techStack.includes(tech)
+            )
+          );
 
-    if (filterProject !== 'All') {
-      if (Array.isArray(filterProject)) {
-        filteredProjects = filteredProjects.filter((project) =>
-          filterProject.some((tech) => project.techStack.includes(tech))
-        );
-      } else {
-        filteredProjects = filteredProjects.filter((project) =>
-          project.techStack.includes(filterProject)
-        );
-      }
-    }
-
-    const sortedProjects = filteredProjects.sort((a, b) => {
-      const dateA = new Date(a.date.split(' - ')[0]);
-      const dateB = new Date(b.date.split(' - ')[0]);
+    return filtered.sort((a, b) => {
+      const dateA = parseStartDate(a.date);
+      const dateB = parseStartDate(b.date);
       return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
     });
-
-    setProjects(sortedProjects);
-  };
+  }, [activeFilter, sortOrder]);
 
   return (
-    <>
-      <div
-        className="offcanvas offcanvas-bottom vh-100"
-        tabIndex="-1"
-        id="offcanvas-portfolio"
-        aria-labelledby="offcanvasPortfolioLabel"
-      >
-        <div className="offcanvas-header flex-row-reverse">
-          <button
-            type="button"
-            className="btn-close btn-close-white"
-            data-bs-dismiss="offcanvas"
-            aria-label="Close"
-          ></button>
-        </div>
-        <div className="offcanvas-body small">
-          <h4
-            className="offcanvas-title text-center fw-bold"
-            id="offcanvasPortfolioLabel"
-          >
-            Projects
-          </h4>
+    <section
+      id="projects"
+      className="mx-auto max-w-6xl border-t border-zinc-800/70 px-6 py-20"
+    >
+      {/* Section Header */}
+      <div className="mb-10 max-w-2xl">
+        <p className="font-mono text-xs uppercase tracking-widest text-sky-400">
+          03 / Projects
+        </p>
+        <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          Featured &amp; Selected Works
+        </h2>
+        <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
+          A collection of backend services, full-stack web applications, mobile
+          apps, machine learning models, and embedded/game systems I have built.
+        </p>
+      </div>
 
-          <div className="container mt-5">
-            <div className="portfolio-header d-flex flex-column flex-lg-row container-fluid justify-content-evenly">
-              <div className="portfolio-image mb-3 mb-lg-0">
-                <img src={portfolioIlustration} alt="Portfolio 1" />
-              </div>
-              <div className="portfolio-header-text ms-lg-3 text-center text-lg-start">
-                <p className="portfolio-header-desc fs-6 lh-lg">
-                  My projects encompass a variety of technologies and
-                  frameworks, showcasing my adaptability and problem-solving
-                  skills. I have experience building backend systems using
-                  Golang and Laravel, developing mobile applications with Java,
-                  and crafting dynamic web applications. Notable projects
-                  include a freeroam gamemode for GTA San Andreas Multiplayer, a
-                  car rental web application, and an AI-powered learning
-                  platform. My focus is on creating efficient, secure, and
-                  scalable systems with features like RESTful APIs, payment
-                  gateway integration, and real-time data processing. Below are
-                  some of my highlighted projects, with repository links
-                  provided for further exploration.
-                </p>
-              </div>
-            </div>
-            <br />
-            <hr />
-          </div>
-
-          <div className="container mt-5">
-            <h3 className="fw-bold mb-4">My Projects</h3>
-            <div className="col mb-3 sort-filter-option">
-              <div className="row justify-content-md-end">
-                <div className="col-auto">
-                  <label htmlFor="sortOrder" className="form-label">
-                    Sorted by
-                  </label>
-                  <select
-                    className="form-select w-auto"
-                    data-bs-theme="dark"
-                    id="sortOrder"
-                    value={sortOrder}
-                    onChange={(e) => setSortOrder(e.target.value)}
-                  >
-                    <option value="newest">Newest to Oldest</option>
-                    <option value="oldest">Oldest to Newest</option>
-                  </select>
-                </div>
-                <div className="col-auto">
-                  <label htmlFor="filter" className="form-label">
-                    Filter
-                  </label>
-                  <select
-                    className="form-select w-auto"
-                    data-bs-theme="dark"
-                    id="filter"
-                    value={JSON.stringify(filterProject)}
-                    onChange={(e) =>
-                      setFilterProject(JSON.parse(e.target.value))
-                    }
-                  >
-                    {filterParam.map((param, index) => (
-                      <option key={index} value={JSON.stringify(param.param)}>
-                        {param.display}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div className="row">
-              {projects.map((project, index) => (
-                <ProjectCard
-                  key={index}
-                  title={project.title}
-                  date={project.date}
-                  description={project.description}
-                  repositoryLink={project.repositoryLink}
-                  techStack={project.techStack}
-                />
-              ))}
-            </div>
-          </div>
+      {/* Featured Highlight */}
+      <div className="mb-16">
+        <h3 className="mb-5 font-mono text-xs uppercase tracking-wider text-zinc-400">
+          Highlighted Systems
+        </h3>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {featuredProjects.map((project) => (
+            <ProjectCard
+              key={project.title}
+              title={project.title}
+              date={project.date}
+              description={project.description}
+              repositoryLink={project.repositoryLink}
+              techStack={project.techStack}
+              featured
+            />
+          ))}
         </div>
       </div>
-    </>
+
+      {/* All Projects + Filter & Sort Controls */}
+      <div>
+        <div className="mb-6 flex flex-col justify-between gap-4 border-b border-zinc-800/70 pb-5 lg:flex-row lg:items-center">
+          <div className="flex flex-wrap items-center gap-2">
+            {FILTER_OPTIONS.map((option) => {
+              const isActive = activeFilter === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setActiveFilter(option.id)}
+                  className={`rounded-lg px-3 py-1.5 font-mono text-xs transition-all ${
+                    isActive
+                      ? 'bg-sky-500 font-semibold text-zinc-950'
+                      : 'border border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
+            <span className="font-mono text-xs text-zinc-500">
+              {filteredAndSortedProjects.length} projects
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setSortOrder((prev) =>
+                  prev === 'newest' ? 'oldest' : 'newest'
+                )
+              }
+              className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 font-mono text-xs text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+            >
+              <ArrowUpDown className="h-3.5 w-3.5 text-sky-400" />
+              {sortOrder === 'newest' ? 'Newest First' : 'Oldest First'}
+            </button>
+          </div>
+        </div>
+
+        {/* Projects Grid */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {filteredAndSortedProjects.map((project, index) => (
+            <ProjectCard
+              key={`${project.title}-${index}`}
+              title={project.title}
+              date={project.date}
+              description={project.description}
+              repositoryLink={project.repositoryLink}
+              techStack={project.techStack}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
