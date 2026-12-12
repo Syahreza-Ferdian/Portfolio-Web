@@ -31,7 +31,7 @@ function Landing() {
       className="pb-20 pt-16 sm:pt-24 lg:pt-28"
     >
       <div className="container-x grid items-center gap-14 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <p
             className="hero-in label flex flex-wrap items-center gap-x-3 gap-y-1 tracking-[0.12em]!"
             style={{ '--d': '0ms' }}
@@ -99,9 +99,9 @@ function Landing() {
             {STATS.map((s) => (
               <div
                 key={s.label}
-                className="border-r border-line py-4 pr-4 pl-0"
+                className="min-w-0 border-r border-line py-4 pr-2 pl-0 last:border-r-0 sm:pr-4 [&:not(:first-child)]:pl-2 sm:[&:not(:first-child)]:pl-4"
               >
-                <dd className="font-mono text-2xl font-medium text-ink sm:text-3xl">
+                <dd className="font-mono text-xl font-medium text-ink sm:text-3xl">
                   {s.value}
                 </dd>
                 <dt className="label mt-1 normal-case! tracking-normal!">
@@ -126,7 +126,10 @@ function Landing() {
           </div>
         </div>
 
-        <div className="hero-in lg:col-span-5" style={{ '--d': '300ms' }}>
+        <div
+          className="hero-in min-w-0 lg:col-span-5"
+          style={{ '--d': '300ms' }}
+        >
           <Whoami />
         </div>
       </div>

@@ -65,7 +65,7 @@ function Token({ t }: { t: TokenItem }) {
 function Whoami() {
   return (
     <figure
-      className="crop-marks overflow-hidden border border-line bg-surface/70"
+      className="crop-marks w-full max-w-full border border-line bg-surface/70"
       aria-label="Developer profile written as a TypeScript object"
     >
       <span className="cm-b" aria-hidden="true" />
