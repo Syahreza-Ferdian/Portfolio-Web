@@ -54,7 +54,32 @@
       "Redis",
       "WebSocket",
       "Docker"
-    ]
+    ],
+    "slug": "computy-ai-backend",
+    "detail": {
+      "tagline": "REST API behind an AI-powered computer science learning platform.",
+      "role": "Back End Developer",
+      "problem": "A fixed course catalogue cannot cover everything a learner wants to study in computer science. The platform needed courses shaped by what each user asks for.",
+      "solution": "A Golang REST API integrates an AI model that generates courses dynamically from user input. Redis and WebSocket support the real-time parts, and integration tests cover the interaction between the backend, the AI model and the database.",
+      "features": [
+        {
+          "title": "Dynamic course generation",
+          "description": "Courses generated from user input by an AI model."
+        },
+        {
+          "title": "Real-time updates",
+          "description": "WebSocket connections backed by Redis."
+        },
+        {
+          "title": "Integration test suite",
+          "description": "Covers backend, AI model and database together."
+        },
+        {
+          "title": "Containerised services",
+          "description": "Docker."
+        }
+      ]
+    }
   },
   {
     "title": "M&M Rental Backend Service (REST API)",
@@ -72,7 +97,7 @@
   },
   {
     "title": "Hungarian Algorithm Implementation in Java",
-    "date": "June 2023 - July 2023",
+    "date": "Jun 2023 - Jul 2023",
     "description": "Implemented the Hungarian Algorithm in Java to solve the assignment problem. The algorithm finds the optimal assignment of tasks to workers based on the cost of each assignment. The implementation includes a step-by-step explanation of the algorithm and a demonstration of its application to a sample problem.",
     "repositoryLink": "https://github.com/Syahreza-Ferdian/Hungarian-Algorithm-Java",
     "techStack": ["Java"]
@@ -87,9 +112,9 @@
   {
     "title": "Portfolio Website",
     "date": "Nov 2024 - Now",
-    "description": "It is this website that you are currently viewing. I designed and developed this portfolio website to showcase my projects, skills, and experience. The website is built using React JS framework with a responsive design that adapts to different screen sizes. I also integrated a 'Contact Me' form that integrated into my email service to receive message from visitors.",
+    "description": "This website. A redesign built as a prerendered React single-page app with scroll-driven motion, structured data for search, and a contact form wired to an email service. Deployed to a VM through a GitHub Actions pipeline.",
     "repositoryLink": "https://github.com/Syahreza-Ferdian/Portfolio-Web",
-    "techStack": ["React JS", "JavaScript", "HTML", "CSS", "Bootstrap"]
+    "techStack": ["React JS", "Vite", "Tailwind CSS", "JavaScript"]
   },
   {
     "title": "Friend Recommendation System",
@@ -104,5 +129,297 @@
       "Docker",
       "Kubernetes"
     ]
+  },
+  {
+    "title": "Kartu Stok App - Warehouse Management System",
+    "date": "Jun 2026 - Now",
+    "featured": true,
+    "description": "A digital stock card system that replaced manual Excel tracking with real-time stock, a record of every transaction and Excel export. Integrated with the production modules so stock can be deducted automatically.",
+    "repositoryLink": "",
+    "techStack": ["Laravel", "Inertia.js", "React", "TypeScript", "MongoDB"],
+    "slug": "kartu-stok-wms",
+    "detail": {
+      "tagline": "A real-time digital stock card that gives warehouse and production a single source of truth for inventory.",
+      "role": "Full Stack Developer",
+      "status": "In production",
+      "repositoryLabel": "Private · internal system (NDA)",
+      "problem": [
+        "Stock was recorded manually in Excel files, so the numbers were not always up to date and were hard to trust across teams.",
+        "As the company digitalised its operations, it also needed a stock system that existing and upcoming applications could integrate with, instead of one more isolated spreadsheet."
+      ],
+      "solution": [
+        "Kartu Stok is a web-based digital stock card built around two principles: real-time stock and ease of use. Operators on the field record goods in and out directly, and every movement is stored as its own transaction, so warehouse admins can monitor activity and audit the history at any time.",
+        "It integrates with the production modules (another few apps that I developed), so in some scenarios stock is deducted automatically as production progresses, and records can be exported to Excel for reporting."
+      ],
+      "features": [
+        {
+          "title": "Real-time stock",
+          "description": "Balances update as soon as a transaction is saved."
+        },
+        {
+          "title": "Fast input for field operators",
+          "description": "Goods in and out are entered in a few steps, straight from the warehouse floor."
+        },
+        {
+          "title": "Access Management",
+          "description": "Role-based access control where all inbound and outbound stock transactions are restricted to the warehouse team, and specific pages are accessible only to authorized users and roles (e.g. managers)."
+        },
+        {
+          "title": "Complete transaction history",
+          "description": "Every in and out movement is recorded, not just the latest balance."
+        },
+        {
+          "title": "Stock Analytics",
+          "description": "Warehouse admins can follow movements and review records."
+        },
+        {
+          "title": "Excel export",
+          "description": "Stock card records can be exported for reports and audits."
+        },
+        {
+          "title": "Production integration",
+          "description": "Automatic stock deduction driven by the production cycle."
+        },
+        {
+          "title": "Storage monitoring sub-module",
+          "description": "Live tank storage volume levels inside the same application."
+        }
+      ],
+      "stack": {
+        "Backend": ["Laravel"],
+        "Frontend": ["Inertia.js", "React", "TypeScript"],
+        "Data": ["MongoDB"]
+      }
+    }
+  },
+  {
+    "title": "Real-time Storage Monitoring",
+    "date": "Sep 2026 - Oct 2026",
+    "featured": true,
+    "description": "A Kartu Stok sub-module that streams tank level-meter readings over MQTT and shows live volume, liquid height and historical charts. Redis serves the live readings; MongoDB stores only meaningful changes.",
+    "repositoryLink": "",
+    "techStack": [
+      "Laravel",
+      "Inertia.js",
+      "React",
+      "TypeScript",
+      "MongoDB",
+      "MQTT",
+      "Redis"
+    ],
+    "slug": "realtime-storage-monitoring",
+    "detail": {
+      "tagline": "Live tank volume and liquid level from level-meter sensors, streamed over MQTT into the Kartu Stok app.",
+      "role": "Full Stack Developer",
+      "status": "In production",
+      "repositoryLabel": "Private · internal system (NDA)",
+      "problem": [
+        "Storage tanks are fitted with level-meter sensors, but their readings were not visible inside the stock system. Knowing the current volume, or how it had changed over time, meant looking at it separately from the stock records.",
+        "A naive integration would also write every sensor message to the database, which grows quickly and buries the meaningful changes in noise."
+      ],
+      "solution": [
+        "A sub-module of Kartu Stok subscribes to the sensors' MQTT stream and visualises it: current volume, liquid height and historical charts.",
+        "Redis handles the real-time path, so live values never touch the database. MongoDB only receives a record when the liquid level changes significantly, or every 10 minutes at the latest. History stays compact, and the chart record stays meaningful."
+      ],
+      "images": [
+        {
+          "src": "/projects/realtime-storage-monitoring/tank-cards.png",
+          "width": 1789,
+          "height": 945,
+          "alt": "Storage monitoring overview showing five tanks with live fill level, volume and liquid height",
+          "caption": "Overview of all tanks registered with level-meter sensor with its live volume, liquid height and status."
+        },
+        {
+          "src": "/projects/realtime-storage-monitoring/historical-graph.png",
+          "width": 1783,
+          "height": 981,
+          "alt": "Historical chart showing volume level changes",
+          "caption": "Historical chart showing volume level changes."
+        }
+      ],
+      "imagesNote": "The given image is feeded with dummy data (NOT A REAL PRODUCTION DATA). The production system is internal and under NDA.",
+      "features": [
+        {
+          "title": "Real-time volume and height",
+          "description": "Live readings from tank level-meter sensors."
+        },
+        {
+          "title": "Historical charts",
+          "description": "Fill level and volume over 24 hours, 7 days, 30 days or a custom range."
+        },
+        {
+          "title": "Redis for live readings",
+          "description": "MQTT data is served in real time without hitting the database."
+        },
+        {
+          "title": "Smart persistence",
+          "description": "Saved on a significant level change, or every 10 minutes at most."
+        },
+        {
+          "title": "Part of Kartu Stok",
+          "description": "Shares the same authentication, navigation and design as the main app."
+        }
+      ],
+      "stack": {
+        "Backend": ["Laravel"],
+        "Frontend": ["Inertia.js", "React", "TypeScript"],
+        "Data": ["MongoDB", "Redis"],
+        "Messaging": ["MQTT"]
+      }
+    }
+  },
+  {
+    "title": "SPK Production App",
+    "date": "Apr 2026 - Now",
+    "featured": true,
+    "description": "An end-to-end production ticketing system connecting PPIC, production admin, warehouse and production operators, integrated with Kartu Stok for automatic raw material deduction.",
+    "repositoryLink": "",
+    "techStack": ["Laravel", "MongoDB"],
+    "slug": "spk-production-app",
+    "detail": {
+      "tagline": "End-to-end production ticketing, from PPIC planning to the production floor.",
+      "role": "Full Stack Developer",
+      "status": "In production",
+      "repositoryLabel": "Private · internal system (NDA)",
+      "problem": [
+        "A production order passes through several teams: PPIC, production admin, warehouse and the operators on the floor. Each handoff has to be requested, fulfilled and tracked.",
+        "Without one shared system, the status of an order and its raw material requests is hard to follow, and production teams can end up requesting more material from the warehouse than they need."
+      ],
+      "solution": [
+        "SPK Production is a ticketing workflow that follows the order from start to finish. PPIC creates the production plan, production admin receives it and requests raw materials from the warehouse, and the warehouse fulfils the request. Once the materials are ready, operators can start production.",
+        "The app is integrated with Kartu Stok, so raw material stock is deducted automatically. A \"stok produksi\" view lets production teams see the raw material stock they already hold, which prevents over-requesting from the warehouse."
+      ],
+      "features": [
+        {
+          "title": "End-to-end ticketing workflow",
+          "description": "PPIC, production admin, warehouse and operators on one ticket."
+        },
+        {
+          "title": "Production planning",
+          "description": "Plans created by PPIC and received by production admin."
+        },
+        {
+          "title": "Raw material requests and fulfilment",
+          "description": "Requested by production, fulfilled by the warehouse."
+        },
+        {
+          "title": "Stok produksi",
+          "description": "Production teams monitor their own raw material stock to avoid over-requesting."
+        },
+        {
+          "title": "Automatic stock deduction",
+          "description": "Raw material stock in Kartu Stok is deducted automatically by the system as SPK Production orders are fulfilled."
+        },
+        {
+          "title": "Raw material barcodes",
+          "description": "Barcodes generated for pallets and packaging, used by the Auto Raw Material Check app."
+        }
+      ],
+      "stack": {
+        "Backend": ["Laravel"],
+        "Data": ["MongoDB"]
+      }
+    }
+  },
+  {
+    "title": "Auto Raw Material Check",
+    "date": "Apr 2026 - Now",
+    "featured": true,
+    "description": "A barcode-scanning companion to SPK Production that lets operators verify every raw material before production starts, with full traceability of quantity, usage time, operator, SPK and batch number.",
+    "repositoryLink": "",
+    "techStack": ["Laravel", "MongoDB"],
+    "slug": "auto-raw-material-check",
+    "detail": {
+      "tagline": "Barcode scanning that verifies and traces every raw material before production begins.",
+      "role": "Full Stack Developer",
+      "status": "In production",
+      "repositoryLabel": "Private · internal system (NDA)",
+      "problem": [
+        "Before production starts, the right raw materials have to be used in the right quantities. Afterwards, it should still be possible to tell what was used, how much, when, by whom and for which order.",
+        "Checking this by hand leaves traceability dependent on paperwork and memory."
+      ],
+      "solution": [
+        "Auto Raw Material Check is the operator-facing companion to SPK Production. SPK Production generates a barcode for each raw material, which is attached to the pallet or packaging. Before production, operators scan the barcode of every raw material.",
+        "The system validates the material and the quantity required for that product, and records the usage details automatically."
+      ],
+      "features": [
+        {
+          "title": "Barcode scan verification",
+          "description": "Every raw material is scanned before production starts."
+        },
+        {
+          "title": "Material and quantity validation",
+          "description": "Checks the scanned material against what the product requires."
+        },
+        {
+          "title": "Full usage traceability",
+          "description": "Records what was used, how much, when, by whom, and for which SPK and batch number."
+        },
+        {
+          "title": "Built for operators",
+          "description": "A simple scan-first flow used on the production floor."
+        },
+        {
+          "title": "Integrated with SPK Production",
+          "description": "Uses the barcodes and requirements generated by the SPK app."
+        },
+        {
+          "title": "Hands off to BSTBJ",
+          "description": "Completed production flows straight into the finished goods handover."
+        }
+      ],
+      "stack": {
+        "Backend": ["Laravel"],
+        "Data": ["MongoDB"]
+      }
+    }
+  },
+  {
+    "title": "BSTBJ App - Warehouse Management System",
+    "date": "Oct 2026 - Now",
+    "featured": true,
+    "description": "A digital Bukti Serah Terima Barang Jadi (finished goods handover) from production to warehouse. Warehouse confirmation automatically adds finished goods stock in Kartu Stok App.",
+    "repositoryLink": "",
+    "techStack": ["Laravel", "MongoDB"],
+    "slug": "wms-bstbj-app",
+    "detail": {
+      "tagline": "Digital finished goods handover from production to warehouse, with stock added automatically on confirmation.",
+      "role": "Full Stack Developer",
+      "status": "In production",
+      "repositoryLabel": "Private · internal system (NDA)",
+      "problem": [
+        "When production hands finished goods to the warehouse, both sides need a record they agree on, the BSTBJ (Bukti Serah Terima Barang Jadi). Finished goods stock should only increase once the warehouse has actually received the goods."
+      ],
+      "solution": [
+        "BSTBJ is part of the warehouse management system and connects directly to Auto Raw Material Check. After scanning and production are done, the operator creates the BSTBJ in the system, and the warehouse team reviews and confirms it.",
+        "On confirmation, the app notifies Kartu Stok to add the finished goods stock automatically, so the stock card reflects what the warehouse has actually accepted."
+      ],
+      "features": [
+        {
+          "title": "BSTBJ created by the operator",
+          "description": "Handover document created in-system right after production."
+        },
+        {
+          "title": "Warehouse confirmation",
+          "description": "The warehouse verifies and confirms the received goods."
+        },
+        {
+          "title": "Automatic finished goods stock-in",
+          "description": "Kartu Stok is updated only after warehouse confirmation."
+        },
+        {
+          "title": "Connected production flow",
+          "description": "Linked to Auto Raw Material Check and SPK Production."
+        },
+        {
+          "title": "Traceable handover record",
+          "description": "A clear record of what moved from production to warehouse."
+        }
+      ],
+      "stack": {
+        "Backend": ["Laravel"],
+        "Data": ["MongoDB"]
+      }
+    }
   }
 ]

@@ -2,81 +2,41 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Portfolio | Syahreza</title>
-
     <meta
-      name="description"
-      content="Syahreza Fisti Ferdian - Full Stack Web Developer, Backend Developer, Tech Enthusiast, and Software Engineer. See my portfolio and projects here."
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-
-    <link rel="canonical" href="https://syahreza.my.id" />
-    <meta
-      name="keywords"
-      content="Syahreza Fisti Ferdian, portfolio, web developer, software engineer, full stack developer, golang, javascript, php, laravel, react, typescript, syahreza, syahreza fisti ferdian"
-    />
-    <meta name="author" content="Syahreza Fisti Ferdian" />
-
-    <!-- Open Graphs -->
-    <meta property="og:title" content="My Portfolio | Syahreza" />
-    <meta
-      property="og:description"
-      content="Cek pengalaman kerja saya, proyek yang sudah saya kerjakan, dan juga cara untuk menghubungi saya."
-    />
-    <meta property="og:image" content="https://syahreza.my.id/og-image.jpg" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="150" />
-    <meta property="og:image:height" content="200" />
-    <meta property="og:url" content="https://syahreza.my.id" />
-    <meta property="og:type" content="website" />
-    <meta property="og:logo" content="https://syahreza.my.id/favicon.ico" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="My Portfolio | Syahreza" />
-    <meta name="twitter:domain" content="syahreza.my.id" />
-    <meta name="twitter:url" content="https://syahreza.my.id" />
-    <meta
-      name="twitter:description"
-      content="Cek pengalaman kerja saya, proyek yang sudah saya kerjakan, dan juga cara untuk menghubungi saya."
-    />
-    <meta name="twitter:image" content="https://syahreza.my.id/og-image.jpg" />
-
-    <script type="application/ld+json">
-      {`
-        {
-          "@context": "https://schema.org",
-          "@type": "Person",
-          "name": "Syahreza Fisti Ferdian",
-          "url": "https://syahreza.my.id",
-          "image": "https://syahreza.my.id/og-image.jpg",
-          "jobTitle": "Full Stack Developer",
-          "worksFor": {
-              "@type": "Organization",
-              "name": "Freelance"
-          },
-          "sameAs": [
-              "https://github.com/Syahreza-Ferdian",
-              "https://gitlab.com/syahrezaferdian",
-              "https://www.linkedin.com/in/syahreza-ferdian-b43647287/",
-          ],
-          "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Malang",
-              "addressCountry": "Indonesia"
-          },
-          "contactPoint": {
-              "@type": "ContactPoint",
-              "telephone": "+62 895-4149-49161",
-              "contactType": "Personal Contact"
-          }
-        }
-      `}
+    <script>
+      // Enables scroll-reveal styles only when JS is running, so the
+      // prerendered content is always visible to crawlers and no-JS users.
+      document.documentElement.classList.add('js');
     </script>
+
+    <!--seo-->
+
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- Icons / manifest -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <noscript>
+      <p
+        style="
+          padding: 2rem;
+          color: #e8ebee;
+          font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+        "
+      >
+        This portfolio works best with JavaScript enabled. Contact:
+        me@syahreza.my.id
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
