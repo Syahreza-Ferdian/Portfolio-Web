@@ -14,7 +14,24 @@ const COOLDOWN_SECONDS = 180;
 const STORAGE_KEY = 'contact_cooldown_until';
 
 const FIELD =
-  'w-full border border-line-strong bg-bg px-3.5 py-3 text-sm text-ink placeholder:text-dim transition-colors focus:border-accent';
+  'w-full border border-line-strong bg-bg px-3.5 py-3 text-base text-ink placeholder:text-dim transition-colors focus:border-accent sm:text-sm';
+
+type FieldName = 'name' | 'email' | 'message';
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+function validateField(name: FieldName, value: string): string | undefined {
+  const v = value.trim();
+  if (name === 'name') {
+    return v ? undefined : 'Please enter your name.';
+  }
+  if (name === 'email') {
+    if (!v) return 'Please enter your email address.';
+    return /^\S+@\S+\.\S+$/.test(v)
+      ? undefined
+      : 'Please enter a valid email address.';
+  }
+  return v ? undefined : 'Please enter a message.';
+}
 
 interface ContactStatus {
   type: 'success' | 'error';
@@ -46,6 +63,7 @@ function Contact() {
   const [sending, setSending] = useState(false);
   const [remaining, setRemaining] = useState(0);
   const [status, setStatus] = useState<ContactStatus | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [copied, setCopied] = useState(false);
 
   // Restore cooldown after a reload (client only, keeps SSR output stable)
@@ -69,6 +87,12 @@ function Contact() {
     }
   };
 
+  const clearIfValid = (field: FieldName, value: string) => {
+    if (!errors[field]) return;
+    const next = validateField(field, value);
+    setErrors((prev) => ({ ...prev, [field]: next }));
+  };
+
   const onSubmit = async (e: FormEvent<ContactFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -80,6 +104,21 @@ function Contact() {
       return;
     }
 
+    const nextErrors: FieldErrors = {
+      name: validateField('name', form.elements.name.value),
+      email: validateField('email', form.elements.email.value),
+      message: validateField('message', form.elements.message.value),
+    };
+    const firstInvalid = (['name', 'email', 'message'] as const).find(
+      (k) => nextErrors[k]
+    );
+    if (firstInvalid) {
+      setErrors(nextErrors);
+      form.elements[firstInvalid].focus();
+      return;
+    }
+    setErrors({});
+
     setSending(true);
     setStatus(null);
 
@@ -87,6 +126,9 @@ function Contact() {
       const serviceId = import.meta.env.VITE_APP_EMAIL_JS_SERVICE_ID ?? '';
       const templateId = import.meta.env.VITE_APP_EMAIL_JS_TEMPLATE_ID ?? '';
       const publicKey = import.meta.env.VITE_APP_EMAIL_JS_PUBLIC_KEY ?? '';
+      if (!serviceId || !templateId || !publicKey) {
+        throw new Error('Email service not configured');
+      }
 
       const { default: emailjs } = await import('@emailjs/browser');
       await emailjs.send(
@@ -194,6 +236,7 @@ function Contact() {
           <form
             data-reveal
             style={{ '--d': '120ms' }}
+            noValidate
             onSubmit={onSubmit}
             className="space-y-4 lg:col-span-7"
           >
@@ -208,9 +251,21 @@ function Contact() {
                   type="text"
                   autoComplete="name"
                   required
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'name-error' : undefined}
+                  onChange={(e) => clearIfValid('name', e.target.value)}
+                  onBlur={(e) => {
+                    const msg = validateField('name', e.target.value);
+                    if (msg) setErrors((prev) => ({ ...prev, name: msg }));
+                  }}
                   placeholder="Your name"
-                  className={FIELD}
+                  className={`${FIELD} ${errors.name ? 'border-rose-400' : ''}`}
                 />
+                {errors.name && (
+                  <p id="name-error" className="mt-1.5 text-xs text-rose-300">
+                    {errors.name}
+                  </p>
+                )}
               </div>
               <div>
                 <label htmlFor="email" className="label mb-2 block">
@@ -222,9 +277,21 @@ function Contact() {
                   type="email"
                   autoComplete="email"
                   required
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'email-error' : undefined}
+                  onChange={(e) => clearIfValid('email', e.target.value)}
+                  onBlur={(e) => {
+                    const msg = validateField('email', e.target.value);
+                    if (msg) setErrors((prev) => ({ ...prev, email: msg }));
+                  }}
                   placeholder="you@example.com"
-                  className={FIELD}
+                  className={`${FIELD} ${errors.email ? 'border-rose-400' : ''}`}
                 />
+                {errors.email && (
+                  <p id="email-error" className="mt-1.5 text-xs text-rose-300">
+                    {errors.email}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -237,9 +304,21 @@ function Contact() {
                 name="message"
                 rows={6}
                 required
+                aria-invalid={Boolean(errors.message)}
+                aria-describedby={errors.message ? 'message-error' : undefined}
+                onChange={(e) => clearIfValid('message', e.target.value)}
+                onBlur={(e) => {
+                  const msg = validateField('message', e.target.value);
+                  if (msg) setErrors((prev) => ({ ...prev, message: msg }));
+                }}
                 placeholder="What are you working on?"
-                className={`${FIELD} resize-y`}
+                className={`${FIELD} resize-y ${errors.message ? 'border-rose-400' : ''}`}
               />
+              {errors.message && (
+                <p id="message-error" className="mt-1.5 text-xs text-rose-300">
+                  {errors.message}
+                </p>
+              )}
             </div>
 
             {/* honeypot */}
@@ -290,13 +369,19 @@ function Contact() {
                 type="submit"
                 disabled={sending || remaining > 0}
                 aria-busy={sending}
+                aria-describedby={
+                  remaining > 0 ? 'contact-cooldown' : undefined
+                }
                 className="btn btn-primary"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
                 {sending ? 'Sending…' : 'Send message'}
               </button>
               {remaining > 0 && (
-                <p className="inline-flex items-center gap-1.5 font-mono text-xs text-mute">
+                <p
+                  id="contact-cooldown"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs text-mute"
+                >
                   <Clock
                     className="h-3.5 w-3.5 text-accent"
                     aria-hidden="true"
