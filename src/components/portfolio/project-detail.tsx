@@ -202,7 +202,7 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
           ) : (
             <span className="inline-flex items-center gap-1.5 text-dim">
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              Private repository
+              {detail.repositoryLabel ?? 'Private repository'}
             </span>
           )}
         </Meta>

@@ -224,11 +224,15 @@
       "images": [
         {
           "src": "/projects/realtime-storage-monitoring/tank-cards.png",
+          "width": 1789,
+          "height": 945,
           "alt": "Storage monitoring overview showing five tanks with live fill level, volume and liquid height",
           "caption": "Overview of all tanks registered with level-meter sensor with its live volume, liquid height and status."
         },
         {
           "src": "/projects/realtime-storage-monitoring/historical-graph.png",
+          "width": 1783,
+          "height": 981,
           "alt": "Historical chart showing volume level changes",
           "caption": "Historical chart showing volume level changes."
         }
