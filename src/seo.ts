@@ -40,6 +40,13 @@ export const titleForSection = (section: SectionId | ''): string =>
 const trim = (text: string, max = 155): string =>
   text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 
+const imageMime = (src: string): string => {
+  const lower = src.toLowerCase();
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  return 'image/webp';
+};
+
 const personNode = () => ({
   '@type': 'Person',
   '@id': `${SITE.url}/#person`,
@@ -121,7 +128,7 @@ export function seoFor(path: string): SeoData {
     const image: SeoImage | null = shot
       ? {
           url: `${SITE.url}${shot.src}`,
-          type: 'image/webp',
+          type: imageMime(shot.src),
           width: shot.width ?? 1600,
           height: shot.height ?? 900,
           alt: shot.alt,
