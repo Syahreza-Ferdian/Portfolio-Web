@@ -10,9 +10,12 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-server
 *.local
 .env
 setup.txt
+README.new.md
+.gemini
 
 # Editor directories and files
 .vscode/*
