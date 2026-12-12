@@ -1,17 +1,19 @@
-import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import SectionHead from '../section-head.tsx';
 import SkillRow from './skillcard.tsx';
 import profilePhoto from '../../assets/profile.webp';
+import rawEducation from './education.json';
 import rawSkills from './skills.json';
 import { SITE, SOCIALS } from '../../site.ts';
-import type { Skill } from '../../types.ts';
+import type { EducationData, Skill } from '../../types.ts';
 
+const education = rawEducation as EducationData;
 const skills = rawSkills as Skill[];
 
 const SPEC: ReadonlyArray<readonly [string, string]> = [
   ['Role', 'Software Engineer'],
   ['Company', SITE.company],
-  ['Education', 'B.Sc. Information Technology, Universitas Brawijaya'],
   ['Location', SITE.location],
   ['Focus', 'WMS, production systems, REST APIs'],
   ['Also writes', 'Go, Java, Python, C/C++, Rust, Pawn'],
@@ -22,16 +24,17 @@ const SPEC: ReadonlyArray<readonly [string, string]> = [
 ];
 
 function About() {
+  const [showEarlier, setShowEarlier] = useState(false);
+  const { primary, earlier } = education;
+
   return (
     <section
       id="about"
       aria-labelledby="about-title"
-      className="py-24 sm:py-32"
+      className="py-28 sm:py-36 lg:py-40"
     >
       <div className="container-x">
         <SectionHead
-          index="01"
-          label="about"
           title={
             <span id="about-title">
               Backend-first, comfortable across the whole stack.
@@ -39,11 +42,11 @@ function About() {
           }
         />
 
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-7">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="min-w-0 lg:col-span-7">
             <div
               data-reveal
-              className="space-y-5 text-base leading-relaxed text-mute sm:text-[17px]"
+              className="max-w-[65ch] space-y-4 text-base leading-relaxed text-mute sm:text-[17px]"
             >
               <p>
                 I&apos;m an Information Technology graduate of Universitas
@@ -65,37 +68,57 @@ function About() {
 
             <dl
               data-reveal
-              style={{ '--d': '120ms' }}
-              className="mt-10 border-t border-line"
+              style={{ '--d': '100ms' }}
+              className="mt-8 border-t border-line"
             >
               {SPEC.map(([k, v]) => (
                 <div
                   key={k}
-                  className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-line py-3.5 sm:grid-cols-[9rem_1fr]"
+                  className="grid grid-cols-1 gap-1 border-b border-line py-3 transition-colors duration-200 hover:border-line-strong sm:grid-cols-[8.5rem_1fr] sm:gap-4"
                 >
                   <dt className="label pt-0.5">{k}</dt>
-                  <dd className="text-sm text-ink sm:text-[15px]">{v}</dd>
+                  <dd className="max-w-[65ch] text-sm text-ink sm:text-[15px]">
+                    {v}
+                  </dd>
                 </div>
               ))}
             </dl>
+          </div>
 
-            <div data-reveal style={{ '--d': '180ms' }} className="mt-10">
+          <aside className="lg:col-span-5" aria-label="Profile">
+            <div
+              data-reveal
+              style={{ '--d': '100ms' }}
+              className="max-w-sm lg:max-w-none"
+            >
+              <img
+                src={profilePhoto}
+                alt="Portrait of Syahreza Fisti Ferdian wearing a navy blazer"
+                width="720"
+                height="900"
+                loading="lazy"
+                decoding="async"
+                className="aspect-4/5 w-full object-cover saturate-[0.85]"
+              />
+            </div>
+
+            <div data-reveal style={{ '--d': '160ms' }} className="mt-8">
               <p className="label mb-3">Elsewhere</p>
-              <ul className="grid gap-x-8 sm:grid-cols-2">
+              <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {SOCIALS.map((s) => (
                   <li key={s.name} className="border-t border-line">
                     <a
                       href={s.href}
                       target="_blank"
                       rel="me noopener noreferrer"
-                      className="group flex items-center justify-between py-3 font-mono text-[13px] text-mute transition-colors hover:text-ink"
+                      className="group flex min-h-11 items-center justify-between py-2.5 font-mono text-[13px] text-mute transition-colors hover:text-ink sm:min-h-0"
                     >
-                      <span className="flex items-baseline gap-3">
+                      <span className="flex min-w-0 items-baseline gap-2.5">
                         <span className="text-ink">{s.name}</span>
-                        <span className="text-dim">{s.handle}</span>
+                        <span className="truncate text-dim">{s.handle}</span>
                       </span>
                       <ArrowUpRight
-                        className="h-3.5 w-3.5 text-dim transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                        className="h-3.5 w-3.5 shrink-0 text-dim transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
                         aria-hidden="true"
                       />
                     </a>
@@ -103,50 +126,108 @@ function About() {
                 ))}
               </ul>
             </div>
-          </div>
-
-          <aside className="lg:col-span-5" aria-label="Profile">
-            <div
-              data-reveal
-              style={{ '--d': '100ms' }}
-              className="mx-auto max-w-sm lg:max-w-none"
-            >
-              <div className="crop-marks border border-line bg-surface p-2">
-                <span className="cm-b" aria-hidden="true" />
-                <img
-                  src={profilePhoto}
-                  alt="Portrait of Syahreza Fisti Ferdian wearing a navy blazer"
-                  width="720"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-4/5 w-full object-cover saturate-[0.85]"
-                />
-              </div>
-              <p className="label mt-3 flex justify-between">
-                <span>
-                  <span className="text-accent">SF-01</span> / portrait
-                </span>
-                <span>{SITE.locationShort}</span>
-              </p>
-            </div>
           </aside>
         </div>
 
-        <div className="mt-24">
-          <div data-reveal className="label mb-8 flex items-center gap-4">
-            <span className="text-accent">01.1</span>
-            <h3 className="label text-dim!">Capabilities</h3>
-            <span
-              aria-hidden="true"
-              className="rule-draw h-px flex-1 bg-line"
-            />
+        <div className="mt-16 sm:mt-20">
+          <h3 data-reveal className="mb-6 text-lg font-medium text-ink">
+            Education
+          </h3>
+          <div
+            data-reveal
+            className="border-t border-line pt-6 transition-colors duration-200 hover:border-accent/45"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <h4 className="text-base font-medium text-ink sm:text-lg">
+                  {primary.institution}
+                </h4>
+                {primary.location && (
+                  <span className="text-sm text-dim">· {primary.location}</span>
+                )}
+              </div>
+              <p className="font-mono text-xs text-dim">{primary.period}</p>
+            </div>
+
+            {primary.degree && (
+              <p className="mt-1.5 max-w-[65ch] text-sm text-mute sm:text-[15px]">
+                {primary.degree}
+              </p>
+            )}
+
+            {primary.highlights && primary.highlights.length > 0 && (
+              <dl className="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-2">
+                {primary.highlights.map((item) => (
+                  <div
+                    key={item.label}
+                    className="border-t border-line pt-3 transition-colors duration-200 hover:border-line-strong"
+                  >
+                    <dt className="label">{item.label}</dt>
+                    <dd className="mt-1 max-w-[65ch] text-sm leading-relaxed text-ink">
+                      {item.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            {earlier.length > 0 && (
+              <div className="mt-6">
+                <button
+                  type="button"
+                  aria-expanded={showEarlier}
+                  aria-controls="earlier-education"
+                  onClick={() => setShowEarlier((v) => !v)}
+                  className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs text-dim transition-colors hover:text-accent sm:min-h-7"
+                >
+                  {showEarlier ? 'Hide earlier education' : 'Earlier education'}
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${showEarlier ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {showEarlier && (
+                  <ul
+                    id="earlier-education"
+                    className="mt-3 border-t border-line"
+                  >
+                    {earlier.map((item) => (
+                      <li
+                        key={`${item.level}-${item.institution}`}
+                        className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line py-3 text-sm"
+                      >
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="font-medium text-ink">
+                            {item.institution}
+                          </span>
+                          {item.degree && (
+                            <span className="text-mute">· {item.degree}</span>
+                          )}
+                          {item.location && (
+                            <span className="text-dim">· {item.location}</span>
+                          )}
+                        </div>
+                        <span className="font-mono text-xs text-dim">
+                          {item.period}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
-          <ul>
-            {skills.map((skill, i) => (
+        </div>
+
+        <div className="mt-16 sm:mt-20">
+          <h3 data-reveal className="mb-6 text-lg font-medium text-ink">
+            Capabilities
+          </h3>
+          <ul className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
+            {skills.map((skill) => (
               <SkillRow
                 key={skill.title}
-                index={i + 1}
                 title={skill.title}
                 description={skill.description}
                 techStack={skill.techStack}

@@ -61,6 +61,25 @@ export interface Skill {
   techStack: string[];
 }
 
+export interface EducationHighlight {
+  label: string;
+  value: string;
+}
+
+export interface EducationEntry {
+  level: string;
+  institution: string;
+  location?: string;
+  degree?: string;
+  period: string;
+  highlights?: EducationHighlight[];
+}
+
+export interface EducationData {
+  primary: EducationEntry;
+  earlier: EducationEntry[];
+}
+
 export interface SocialLink {
   name: string;
   handle: string;
@@ -70,7 +89,6 @@ export interface SocialLink {
 export interface NavLink {
   id: SectionId;
   label: string;
-  index: string;
 }
 
 export type RouteMatch =

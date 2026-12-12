@@ -24,11 +24,11 @@ function DetailLink({ project, children, className = '' }: DetailLinkProps) {
 
 function Actions({ project }: { project: Project }) {
   return (
-    <div className="flex items-center gap-4 md:justify-end">
+    <div className="flex flex-wrap items-center gap-4 md:justify-end">
       {hasDetail(project) && (
         <DetailLink
           project={project}
-          className="inline-flex items-center gap-1.5 font-mono text-xs text-accent transition-opacity hover:opacity-80"
+          className="inline-flex min-h-11 min-w-11 items-center gap-1.5 font-mono text-xs text-accent transition-opacity hover:opacity-80 sm:min-h-7 sm:min-w-0"
         >
           details
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -46,7 +46,7 @@ function RepoLink({ href, title }: { href: string; title: string }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`repo: ${title} (opens in new tab)`}
-      className="inline-flex items-center gap-1.5 font-mono text-xs text-ink transition-colors hover:text-accent"
+      className="inline-flex min-h-11 min-w-11 items-center gap-1.5 font-mono text-xs text-ink transition-colors hover:text-accent sm:min-h-7 sm:min-w-0"
     >
       repo
       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -60,54 +60,42 @@ function RepoLink({ href, title }: { href: string; title: string }) {
 }
 
 /** Large entry for highlighted work */
-export function FeaturedProject({
-  number,
-  project,
-}: {
-  number: string;
-  project: Project;
-}) {
+export function FeaturedProject({ project }: { project: Project }) {
   const { title, date, description, techStack } = project;
   return (
     <article
       data-reveal
-      className="group relative grid gap-6 border-t border-line py-9 transition-colors last:border-b hover:bg-surface/60 md:grid-cols-12 md:gap-8 md:px-4"
+      className="border-t border-line py-8 last:border-b sm:py-10"
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-y-0 left-0 w-px origin-top scale-y-0 bg-accent transition-transform duration-500 group-hover:scale-y-100"
-      />
-      <div className="md:col-span-3">
-        <p className="font-mono text-xs text-accent">F-{number}</p>
-        <p className="mt-2 font-mono text-xs text-dim">{date}</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <p className="font-mono text-xs text-dim">{date}</p>
+        <Actions project={project} />
       </div>
-      <div className="md:col-span-9">
-        <div className="flex items-start justify-between gap-4">
-          <h4 className="text-xl font-medium leading-snug text-ink sm:text-2xl">
-            {hasDetail(project) ? (
-              <DetailLink
-                project={project}
-                className="transition-colors hover:text-accent"
-              >
-                {title}
-              </DetailLink>
-            ) : (
-              title
-            )}
-          </h4>
-          <Actions project={project} />
-        </div>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-mute sm:text-[15px]">
-          {description}
-        </p>
-        <ul className="mt-5 flex flex-wrap gap-1.5">
-          {techStack.map((t) => (
-            <li key={t} className="tag">
-              {t}
-            </li>
-          ))}
-        </ul>
-      </div>
+
+      <h4 className="mt-3 text-2xl font-semibold leading-snug tracking-tight text-ink sm:text-[1.75rem]">
+        {hasDetail(project) ? (
+          <DetailLink
+            project={project}
+            className="transition-colors hover:text-accent"
+          >
+            {title}
+          </DetailLink>
+        ) : (
+          title
+        )}
+      </h4>
+
+      <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-mute">
+        {description}
+      </p>
+
+      <ul className="mt-5 flex flex-wrap gap-1.5">
+        {techStack.map((t) => (
+          <li key={t} className="tag">
+            {t}
+          </li>
+        ))}
+      </ul>
     </article>
   );
 }
@@ -126,10 +114,10 @@ export function ProjectRow({
 
   return (
     <li className="enter border-b border-line" style={{ '--d': `${delay}ms` }}>
-      <article className="grid gap-x-8 gap-y-2 py-5 md:grid-cols-12 md:items-baseline md:px-4">
-        <p className="font-mono text-xs text-dim md:col-span-3">{date}</p>
+      <article className="grid gap-x-8 gap-y-2 py-4 md:grid-cols-[9rem_1fr_auto] md:items-baseline">
+        <p className="font-mono text-xs text-dim">{date}</p>
 
-        <div className="md:col-span-7">
+        <div className="min-w-0">
           <h4 className="text-base font-medium leading-snug text-ink">
             {hasDetail(project) ? (
               <DetailLink
@@ -144,13 +132,13 @@ export function ProjectRow({
           </h4>
           <p
             id={panelId}
-            className={`mt-2 text-sm leading-relaxed text-mute ${
+            className={`mt-1.5 max-w-[65ch] text-sm leading-relaxed text-mute ${
               open ? '' : 'line-clamp-2'
             }`}
           >
             {description}
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
             {techStack.map((t) => (
               <span key={t} className="tag">
                 {t}
@@ -161,8 +149,9 @@ export function ProjectRow({
             type="button"
             aria-expanded={open}
             aria-controls={panelId}
+            aria-label={`${open ? 'Show less' : 'Show more'} about ${title}`}
             onClick={() => setOpen((v) => !v)}
-            className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-dim transition-colors hover:text-accent"
+            className="mt-2.5 inline-flex min-h-11 min-w-11 items-center gap-1 font-mono text-[11px] text-dim transition-colors hover:text-accent sm:min-h-7 sm:min-w-0"
           >
             {open ? 'less' : 'more'}
             <ChevronDown
@@ -172,7 +161,7 @@ export function ProjectRow({
           </button>
         </div>
 
-        <div className="md:col-span-2">
+        <div>
           <Actions project={project} />
         </div>
       </article>

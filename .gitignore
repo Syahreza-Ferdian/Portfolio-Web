@@ -15,6 +15,7 @@ dist-server
 .env
 setup.txt
 README.new.md
+.gemini
 
 # Editor directories and files
 .vscode/*

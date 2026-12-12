@@ -80,7 +80,11 @@ function Home({ onActive }: HomeProps) {
     mounted.current = true;
     const target = sectionFromPath(path);
     const saved = pop && first ? readHomeScroll() : null;
-    const behavior: ScrollBehavior = first ? 'instant' : 'smooth';
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    const behavior: ScrollBehavior =
+      first || reducedMotion ? 'instant' : 'smooth';
 
     onActive(target);
     locked.current = true;

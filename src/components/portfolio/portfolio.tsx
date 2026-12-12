@@ -68,12 +68,10 @@ function Portfolio() {
     <section
       id="projects"
       aria-labelledby="projects-title"
-      className="border-t border-line py-24 sm:py-32"
+      className="border-t border-line py-28 sm:py-36 lg:py-40"
     >
       <div className="container-x">
         <SectionHead
-          index="03"
-          label="projects"
           title={
             <span id="projects-title">Selected work and experiments.</span>
           }
@@ -83,36 +81,22 @@ function Portfolio() {
         </SectionHead>
 
         {featured.length > 0 && (
-          <div className="mb-20">
-            <h3 data-reveal className="label mb-6 flex items-center gap-4">
-              <span className="text-accent">03.1</span>
+          <div className="mb-14 sm:mb-16">
+            <h3 data-reveal className="mb-5 text-lg font-medium text-ink">
               Highlighted
-              <span
-                aria-hidden="true"
-                className="rule-draw h-px flex-1 bg-line"
-              />
             </h3>
-            {featured.map((p, i) => (
-              <FeaturedProject
-                key={p.title}
-                number={String(i + 1).padStart(2, '0')}
-                project={p}
-              />
+            {featured.map((p) => (
+              <FeaturedProject key={p.title} project={p} />
             ))}
           </div>
         )}
 
         <div>
-          <h3 data-reveal className="label mb-6 flex items-center gap-4">
-            <span className="text-accent">03.2</span>
+          <h3 data-reveal className="mb-5 text-lg font-medium text-ink">
             Archive
-            <span
-              aria-hidden="true"
-              className="rule-draw h-px flex-1 bg-line"
-            />
           </h3>
 
-          <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div
               role="group"
               aria-label="Filter projects by technology"
@@ -124,10 +108,10 @@ function Portfolio() {
                   type="button"
                   aria-pressed={filter === f.id}
                   onClick={() => setFilter(f.id)}
-                  className={`border px-2.5 py-1.5 font-mono text-xs transition-colors ${
+                  className={`min-h-11 border px-3 py-1.5 font-mono text-xs transition-colors sm:min-h-8 sm:px-2.5 ${
                     filter === f.id
                       ? 'border-accent bg-accent-soft text-accent'
-                      : 'border-line text-mute hover:border-line-strong hover:text-ink'
+                      : 'border-line-strong text-mute hover:border-ink hover:text-ink'
                   }`}
                 >
                   {f.label}
@@ -144,7 +128,7 @@ function Portfolio() {
                 onClick={() =>
                   setSort((s) => (s === 'newest' ? 'oldest' : 'newest'))
                 }
-                className="inline-flex items-center gap-2 border border-line px-2.5 py-1.5 font-mono text-xs text-mute transition-colors hover:border-line-strong hover:text-ink"
+                className="inline-flex min-h-11 items-center gap-2 border border-line-strong px-3 py-1.5 font-mono text-xs text-mute transition-colors hover:border-ink hover:text-ink sm:min-h-8 sm:px-2.5"
               >
                 <ArrowDownUp
                   className="h-3.5 w-3.5 text-accent"

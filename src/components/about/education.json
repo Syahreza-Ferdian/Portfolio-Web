@@ -1,0 +1,48 @@
+{
+  "primary": {
+    "level": "University",
+    "institution": "Brawijaya University",
+    "location": "Malang, East Java",
+    "degree": "Bachelor of Computer Science; Major in Information Technology",
+    "period": "Aug 2022 - Jan 2026",
+    "highlights": [
+      {
+        "label": "Cumulative GPA",
+        "value": "3.95/4.0"
+      },
+      {
+        "label": "Award",
+        "value": "Third runner up on PKM-RE at Filkom Dekan Cup 2022"
+      },
+      {
+        "label": "Thesis",
+        "value": "Performance Improvement of Client-Side Image Processing using WebAssembly (Case Study: Gaussian Blur Filter)"
+      },
+      {
+        "label": "TOEFL ITP",
+        "value": "562 taken from Brawijaya Language Center (unofficial score report available)"
+      }
+    ]
+  },
+  "earlier": [
+    {
+      "level": "Senior High School",
+      "institution": "SMAN 1 Pati",
+      "location": "Pati, Central Java",
+      "degree": "Mathematics and Natural Sciences",
+      "period": "2019 - 2022"
+    },
+    {
+      "level": "Junior High School",
+      "institution": "SMPN 1 Pati",
+      "location": "Pati, Central Java",
+      "period": "2016 - 2019"
+    },
+    {
+      "level": "Elementary School",
+      "institution": "SDN Jatimulyo",
+      "location": "Pati, Central Java",
+      "period": "2010 - 2016"
+    }
+  ]
+}

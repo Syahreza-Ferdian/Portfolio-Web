@@ -97,7 +97,7 @@
   },
   {
     "title": "Hungarian Algorithm Implementation in Java",
-    "date": "June 2023 - July 2023",
+    "date": "Jun 2023 - Jul 2023",
     "description": "Implemented the Hungarian Algorithm in Java to solve the assignment problem. The algorithm finds the optimal assignment of tasks to workers based on the cost of each assignment. The implementation includes a step-by-step explanation of the algorithm and a demonstration of its application to a sample problem.",
     "repositoryLink": "https://github.com/Syahreza-Ferdian/Hungarian-Algorithm-Java",
     "techStack": ["Java"]
@@ -132,7 +132,7 @@
   },
   {
     "title": "Kartu Stok App - Warehouse Management System",
-    "date": "June 2026 - Now",
+    "date": "Jun 2026 - Now",
     "featured": true,
     "description": "A digital stock card system that replaced manual Excel tracking with real-time stock, a record of every transaction and Excel export. Integrated with the production modules so stock can be deducted automatically.",
     "repositoryLink": "",

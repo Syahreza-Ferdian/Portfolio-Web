@@ -37,12 +37,6 @@ function Shell() {
         Skip to content
       </a>
 
-      {/* Drafting-sheet column guides */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-y-0 left-1/2 z-0 hidden w-full max-w-295 -translate-x-1/2 border-x border-line/60 xl:block"
-      />
-
       <div className="relative z-10">
         <Navbar active={navActive} />
         <main id="main">

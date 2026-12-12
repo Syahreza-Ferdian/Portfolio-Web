@@ -3,9 +3,7 @@ import { Link } from '../router.tsx';
 function NotFound() {
   return (
     <section className="container-x py-32 sm:py-44">
-      <p className="label">
-        <span className="text-accent">404</span> / not found
-      </p>
+      <p className="font-mono text-xs text-accent">404</p>
       <h1 className="mt-5 max-w-2xl text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
         This page doesn&apos;t exist.
       </h1>

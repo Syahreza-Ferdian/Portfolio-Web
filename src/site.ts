@@ -2,7 +2,7 @@ import type { NavLink, SocialLink } from './types.ts';
 
 // ---------------------------------------------------------------------------
 // Single source of truth for personal details. Change the location here and
-// it updates everywhere: hero, about, contact, whoami.tsx block, JSON-LD.
+// it updates everywhere: hero, about, contact, JSON-LD.
 // ---------------------------------------------------------------------------
 export const LOCATION = {
   city: 'Tangerang',
@@ -59,8 +59,8 @@ export const SOCIALS: SocialLink[] = [
 ];
 
 export const NAV_LINKS: NavLink[] = [
-  { id: 'about', label: 'about', index: '01' },
-  { id: 'experience', label: 'experience', index: '02' },
-  { id: 'projects', label: 'projects', index: '03' },
-  { id: 'contact', label: 'contact', index: '04' },
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'contact', label: 'Contact' },
 ];

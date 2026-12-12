@@ -1,5 +1,13 @@
-import { useEffect, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Lock } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Eye,
+  Lock,
+  Mail,
+} from 'lucide-react';
+import CvModal from '../cv-modal.tsx';
 import { Link } from '../../router.tsx';
 import { useReveal } from '../../hooks.ts';
 import Gallery from './gallery.tsx';
@@ -24,27 +32,17 @@ function parseRange(date: string) {
   };
 }
 
-function Block({
-  index,
-  label,
-  children,
-}: {
-  index: string;
-  label: string;
-  children: ReactNode;
-}) {
+function Block({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section
       data-reveal
       aria-label={label}
-      className="grid gap-6 border-t border-line py-12 md:grid-cols-12 md:gap-10"
+      className="grid gap-4 border-t border-line py-8 sm:py-10 md:grid-cols-12 md:gap-10"
     >
       <div className="md:col-span-3">
-        <p className="label">
-          <span className="text-accent">{index}</span> / {label}
-        </p>
+        <h2 className="text-base font-medium text-ink">{label}</h2>
       </div>
-      <div className="md:col-span-9">{children}</div>
+      <div className="min-w-0 md:col-span-9">{children}</div>
     </section>
   );
 }
@@ -60,7 +58,7 @@ function Meta({ label, children }: { label: string; children: ReactNode }) {
 
 function Prose({ text }: { text: string | string[] }) {
   return (
-    <div className="max-w-3xl space-y-4 text-base leading-relaxed text-mute sm:text-[17px]">
+    <div className="max-w-[65ch] space-y-4 text-base leading-relaxed text-mute sm:text-[17px]">
       {toArray(text).map((para, i) => (
         <p key={i}>{para}</p>
       ))}
@@ -97,7 +95,7 @@ function Timeline({
             <p className="font-mono text-xs text-accent">{ph.period}</p>
             <h3 className="text-base font-medium text-ink">{ph.title}</h3>
             {ph.description && (
-              <p className="max-w-2xl text-sm leading-relaxed text-mute">
+              <p className="max-w-[65ch] text-sm leading-relaxed text-mute">
                 {ph.description}
               </p>
             )}
@@ -117,17 +115,14 @@ function Timeline({
       <div className="relative mt-3 h-px bg-line-strong">
         <span className="line-grow-x absolute inset-0 origin-left bg-accent" />
         <span className="absolute -top-[3px] left-0 h-[7px] w-[7px] bg-accent" />
-        <span
-          className={`absolute -top-[3px] right-0 h-[7px] w-[7px] ${
-            range.ongoing ? 'ping bg-accent' : 'bg-accent'
-          }`}
-        />
+        <span className="absolute -top-[3px] right-0 h-[7px] w-[7px] bg-accent" />
       </div>
     </div>
   );
 }
 
 function ProjectDetail({ project }: { project: ProjectWithDetail }) {
+  const [cvOpen, setCvOpen] = useState(false);
   const { title, date, description, repositoryLink, techStack, detail } =
     project;
   useReveal();
@@ -156,9 +151,6 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
   const prev = idx > 0 ? detailProjects[idx - 1] : null;
   const next = idx < detailProjects.length - 1 ? detailProjects[idx + 1] : null;
 
-  let n = 0;
-  const num = () => String(++n).padStart(2, '0');
-
   const links = toArray(detail.links);
 
   return (
@@ -166,28 +158,23 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
       <Link
         to="/projects"
         data-reveal
-        className="inline-flex items-center gap-2 font-mono text-xs text-mute transition-colors hover:text-accent"
+        className="inline-flex min-h-11 items-center gap-2 font-mono text-xs text-mute transition-colors hover:text-accent sm:min-h-7"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         all projects
       </Link>
 
       <header className="mt-10 max-w-4xl">
-        <p data-reveal className="label">
-          <span className="text-accent">03</span> / projects /{' '}
-          <span className="text-mute">{project.slug}</span>
-        </p>
         <h1
           data-reveal
-          style={{ '--d': '70ms' }}
-          className="mt-5 text-balance text-[clamp(2rem,4.6vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink"
+          className="text-balance text-[clamp(2rem,4.6vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink"
         >
           {title}
         </h1>
         <p
           data-reveal
           style={{ '--d': '140ms' }}
-          className="mt-5 max-w-3xl text-lg leading-relaxed text-mute"
+          className="mt-5 max-w-[65ch] text-lg leading-relaxed text-mute"
         >
           {detail.tagline || description}
         </p>
@@ -207,7 +194,7 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
               href={repositoryLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-ink transition-colors hover:text-accent"
+              className="inline-flex min-h-11 items-center gap-1.5 text-ink transition-colors hover:text-accent sm:min-h-0"
             >
               View source
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -223,56 +210,48 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
 
       <div className="mt-8">
         {detail.problem && (
-          <Block index={num()} label="Problem">
+          <Block label="Problem">
             <Prose text={detail.problem} />
           </Block>
         )}
 
         {detail.solution && (
-          <Block index={num()} label="Solution">
+          <Block label="Solution">
             <Prose text={detail.solution} />
           </Block>
         )}
 
         {detail.images && detail.images.length > 0 && (
-          <Block index={num()} label="Preview">
+          <Block label="Preview">
             <Gallery images={detail.images} note={detail.imagesNote} />
           </Block>
         )}
 
         {features.length > 0 && (
-          <Block index={num()} label="Key features">
-            <ul className="grid gap-px border border-line bg-line sm:grid-cols-2">
+          <Block label="Key features">
+            <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
               {features.map((f, i) => (
                 <li
                   key={i}
-                  className="bg-bg p-5 transition-colors hover:bg-surface"
+                  className="group border-t border-line pt-4 transition-colors duration-200 hover:border-accent/45"
                 >
-                  <p className="font-mono text-[11px] text-accent">
-                    F.{String(i + 1).padStart(2, '0')}
-                  </p>
-                  <h3 className="mt-2 text-base font-medium text-ink">
-                    {f.title}
-                  </h3>
+                  <h3 className="text-base font-medium text-ink">{f.title}</h3>
                   {f.description && (
-                    <p className="mt-1.5 text-sm leading-relaxed text-mute">
+                    <p className="mt-1.5 max-w-[65ch] text-sm leading-relaxed text-mute transition-colors duration-200 group-hover:text-ink/90">
                       {f.description}
                     </p>
                   )}
                 </li>
               ))}
-              {features.length % 2 === 1 && (
-                <li aria-hidden="true" className="hidden bg-bg sm:block" />
-              )}
             </ul>
           </Block>
         )}
 
-        <Block index={num()} label="Timeline">
+        <Block label="Timeline">
           <Timeline date={date} phases={detail.timeline} />
         </Block>
 
-        <Block index={num()} label="Tech stack">
+        <Block label="Tech stack">
           <div className="space-y-5">
             {stackGroups.map(([group, items]) => (
               <div
@@ -284,7 +263,7 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
                 )}
                 <ul className="flex flex-wrap gap-1.5">
                   {items.map((t) => (
-                    <li key={t} className="tag !text-xs">
+                    <li key={t} className="tag text-xs!">
                       {t}
                     </li>
                   ))}
@@ -295,7 +274,7 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
         </Block>
 
         {links.length > 0 && (
-          <Block index={num()} label="Links">
+          <Block label="Links">
             <ul className="space-y-2 font-mono text-sm">
               {links.map((l) => (
                 <li key={l.href}>
@@ -303,7 +282,7 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
                     href={l.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="link-underline text-ink hover:text-accent"
+                    className="link-underline inline-flex min-h-11 items-center text-ink hover:text-accent sm:min-h-0"
                   >
                     {l.label} ↗
                   </a>
@@ -322,7 +301,7 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
           {prev ? (
             <Link
               to={projectPath(prev)}
-              className="group border-b border-line p-6 transition-colors hover:bg-surface sm:border-b-0 sm:border-r"
+              className="group min-w-0 border-b border-line p-6 transition-colors hover:bg-surface sm:border-b-0 sm:border-r"
             >
               <p className="label flex items-center gap-2">
                 <ArrowLeft className="h-3 w-3" aria-hidden="true" /> previous
@@ -337,7 +316,7 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
           {next ? (
             <Link
               to={projectPath(next)}
-              className="group p-6 text-left transition-colors hover:bg-surface sm:text-right"
+              className="group min-w-0 p-6 text-left transition-colors hover:bg-surface sm:text-right"
             >
               <p className="label flex items-center gap-2 sm:justify-end">
                 next <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -351,6 +330,28 @@ function ProjectDetail({ project }: { project: ProjectWithDetail }) {
           )}
         </nav>
       )}
+
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
+        <p className="max-w-[65ch] text-sm text-mute">
+          Interested in this work or hiring for a backend or full-stack role?
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setCvOpen(true)}
+            className="btn btn-ghost"
+          >
+            <Eye className="h-4 w-4" aria-hidden="true" />
+            View CV
+          </button>
+          <Link to="/contact" className="btn btn-primary">
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            Contact
+          </Link>
+        </div>
+      </div>
+
+      {cvOpen && <CvModal onClose={() => setCvOpen(false)} />}
     </article>
   );
 }

@@ -14,7 +14,7 @@ const COOLDOWN_SECONDS = 180;
 const STORAGE_KEY = 'contact_cooldown_until';
 
 const FIELD =
-  'w-full border border-line-strong bg-bg px-3.5 py-3 text-sm text-ink placeholder:text-dim outline-none transition-colors focus:border-accent';
+  'w-full border border-line-strong bg-bg px-3.5 py-3 text-sm text-ink placeholder:text-dim transition-colors focus:border-accent';
 
 interface ContactStatus {
   type: 'success' | 'error';
@@ -129,24 +129,23 @@ function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="border-t border-line py-24 sm:py-32"
+      className="border-t border-line py-28 sm:py-36 lg:py-40"
     >
       <div className="container-x">
-        <SectionHead
-          index="04"
-          label="contact"
-          title={
-            <span id="contact-title">Let&apos;s build something reliable.</span>
-          }
-        >
-          Open to software engineering roles, backend architecture questions and
-          freelance collaboration. Email is fastest, or use the form.
-        </SectionHead>
-
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div data-reveal className="lg:col-span-5">
-            <p className="label">Email</p>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div data-reveal className="min-w-0 lg:col-span-5">
+            <SectionHead
+              title={
+                <span id="contact-title">
+                  Let&apos;s build something reliable.
+                </span>
+              }
+            >
+              Open to software engineering roles, backend architecture questions
+              and freelance collaboration. Email is fastest, or use the form.
+            </SectionHead>
+
+            <div className="flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${SITE.email}`}
                 className="link-underline font-mono text-lg text-ink transition-colors hover:text-accent sm:text-xl"
@@ -157,7 +156,7 @@ function Contact() {
                 type="button"
                 onClick={copyEmail}
                 aria-label="Copy email address"
-                className="inline-flex items-center gap-1.5 border border-line-strong px-2 py-1 font-mono text-[11px] text-mute transition-colors hover:border-accent hover:text-accent"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 border border-line-strong px-3 py-2 font-mono text-[11px] text-mute transition-colors hover:border-accent hover:text-accent sm:min-h-8 sm:min-w-0 sm:px-2.5 sm:py-1"
               >
                 {copied ? (
                   <>
@@ -172,29 +171,18 @@ function Contact() {
               </button>
             </div>
 
-            <dl className="mt-10 border-t border-line">
-              <div className="grid grid-cols-[6rem_1fr] gap-4 border-b border-line py-3.5">
-                <dt className="label pt-0.5">Location</dt>
-                <dd className="text-sm text-ink">{SITE.location}</dd>
-              </div>
-              <div className="grid grid-cols-[6rem_1fr] gap-4 border-b border-line py-3.5">
-                <dt className="label pt-0.5">Timezone</dt>
-                <dd className="text-sm text-ink">{SITE.timezone}</dd>
-              </div>
-              <div className="grid grid-cols-[6rem_1fr] gap-4 border-b border-line py-3.5">
-                <dt className="label pt-0.5">Response</dt>
-                <dd className="text-sm text-ink">Usually within 24 hours</dd>
-              </div>
-            </dl>
+            <p className="mt-4 max-w-[65ch] text-sm text-dim">
+              {SITE.location} · {SITE.timezone} · Usually replies within 24h
+            </p>
 
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[13px]">
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[13px]">
               {SOCIALS.slice(0, 3).map((s) => (
                 <li key={s.name}>
                   <a
                     href={s.href}
                     target="_blank"
                     rel="me noopener noreferrer"
-                    className="link-underline text-mute transition-colors hover:text-accent"
+                    className="link-underline inline-flex min-h-11 items-center text-mute transition-colors hover:text-accent sm:min-h-0"
                   >
                     {s.name} ↗
                   </a>
@@ -207,7 +195,7 @@ function Contact() {
             data-reveal
             style={{ '--d': '120ms' }}
             onSubmit={onSubmit}
-            className="space-y-5 border border-line bg-surface/60 p-5 sm:p-7 lg:col-span-7"
+            className="space-y-4 lg:col-span-7"
           >
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
@@ -220,7 +208,7 @@ function Contact() {
                   type="text"
                   autoComplete="name"
                   required
-                  placeholder="Ada Lovelace"
+                  placeholder="Your name"
                   className={FIELD}
                 />
               </div>
@@ -269,34 +257,39 @@ function Contact() {
               />
             </div>
 
-            {status && (
-              <div
-                role="status"
-                className={`flex items-start gap-2.5 border px-4 py-3 text-sm ${
-                  status.type === 'success'
-                    ? 'border-ok/40 bg-ok/10 text-ok'
-                    : 'border-rose-400/40 bg-rose-400/10 text-rose-300'
-                }`}
-              >
-                {status.type === 'success' ? (
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <AlertCircle
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                )}
-                <span>{status.message}</span>
-              </div>
-            )}
+            <div
+              role={status?.type === 'error' ? 'alert' : 'status'}
+              aria-live="polite"
+            >
+              {status && (
+                <div
+                  className={`flex items-start gap-2.5 border px-4 py-3 text-sm ${
+                    status.type === 'success'
+                      ? 'border-ok/40 bg-ok/10 text-ok'
+                      : 'border-rose-400/40 bg-rose-400/10 text-rose-300'
+                  }`}
+                >
+                  {status.type === 'success' ? (
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <AlertCircle
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{status.message}</span>
+                </div>
+              )}
+            </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4">
               <button
                 type="submit"
                 disabled={sending || remaining > 0}
+                aria-busy={sending}
                 className="btn btn-primary"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />

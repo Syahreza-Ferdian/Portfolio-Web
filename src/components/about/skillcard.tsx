@@ -1,34 +1,31 @@
 interface SkillRowProps {
-  index: number;
   title: string;
   description: string;
   techStack: string[];
 }
 
-function SkillRow({ index, title, description, techStack }: SkillRowProps) {
+function SkillRow({ title, description, techStack }: SkillRowProps) {
   return (
     <li
       data-reveal
-      className="group grid gap-4 border-t border-line py-7 transition-colors last:border-b hover:bg-surface/60 md:grid-cols-12 md:gap-8 md:px-2"
+      className="group border-t border-line pt-5 transition-colors duration-200 hover:border-accent/45"
     >
-      <div className="flex items-baseline gap-4 md:col-span-4">
-        <span className="font-mono text-xs text-dim transition-colors group-hover:text-accent">
-          {String(index).padStart(2, '0')}
-        </span>
-        <h4 className="text-lg font-medium leading-snug text-ink">{title}</h4>
-      </div>
-      <div className="md:col-span-8">
-        <p className="text-sm leading-relaxed text-mute sm:text-[15px]">
-          {description}
-        </p>
-        <ul className="mt-4 flex flex-wrap gap-1.5">
-          {techStack.map((tech) => (
-            <li key={tech} className="tag">
-              {tech}
-            </li>
-          ))}
-        </ul>
-      </div>
+      <h4 className="text-base font-medium leading-snug text-ink sm:text-lg">
+        {title}
+      </h4>
+      <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-mute transition-colors duration-200 group-hover:text-ink/90 sm:text-[15px]">
+        {description}
+      </p>
+      <ul className="mt-3.5 flex flex-wrap gap-1.5">
+        {techStack.map((tech) => (
+          <li
+            key={tech}
+            className="tag transition-colors duration-200 group-hover:border-line-strong group-hover:text-ink"
+          >
+            {tech}
+          </li>
+        ))}
+      </ul>
     </li>
   );
 }

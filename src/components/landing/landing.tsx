@@ -1,138 +1,74 @@
-import { ArrowDown, Mail } from 'lucide-react';
-import Whoami from './whoami.tsx';
+import { useState } from 'react';
+import { ArrowDown, Eye } from 'lucide-react';
+import CvModal from '../cv-modal.tsx';
 import { Link } from '../../router.tsx';
-import projects from '../portfolio/projects.json';
 import { SITE } from '../../site.ts';
 
-const CORE_STACK = [
-  'Laravel',
-  'Inertia.js',
-  'React',
-  'TypeScript',
-  'MongoDB',
-  'PostgreSQL',
-  'Redis',
-  'MQTT',
-  'Golang',
-  'Docker',
-] as const;
-
-const STATS = [
-  { value: String(projects.length), label: 'projects documented' },
-  { value: '6', label: 'roles & internships' },
-  { value: '2023', label: 'professional since' },
-] as const;
-
 function Landing() {
+  const [cvOpen, setCvOpen] = useState(false);
+
   return (
     <section
       id="top"
       aria-labelledby="hero-title"
-      className="pb-20 pt-16 sm:pt-24 lg:pt-28"
+      className="flex min-h-[calc(100svh-3.5rem)] items-center py-12 sm:py-20 lg:py-24"
     >
-      <div className="container-x grid items-center gap-14 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-7">
-          <p
-            className="hero-in label flex flex-wrap items-center gap-x-3 gap-y-1 tracking-[0.12em]!"
-            style={{ '--d': '0ms' }}
-          >
-            {/* <span className="relative flex h-2 w-2" aria-hidden="true">
-              <span className="ping absolute inline-flex h-full w-full rounded-full bg-ok" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-ok" />
-            </span> */}
-            <span className="text-mute">Software Engineer</span>
-            <span aria-hidden="true">/</span>
-            <span>{SITE.company}</span>
-            <span aria-hidden="true">/</span>
-            <span>{SITE.locationShort}</span>
-          </p>
+      <div className="container-x w-full">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-16">
+          <div className="lg:col-span-7">
+            <h1
+              id="hero-title"
+              className="text-[clamp(2.35rem,7.2vw,5.25rem)] font-semibold leading-[0.96] tracking-[-0.035em] text-ink"
+            >
+              Syahreza
+              <br />
+              Fisti Ferdian
+            </h1>
 
-          <h1
-            id="hero-title"
-            className="hero-in mt-7 text-[clamp(2.6rem,7.2vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink"
-            style={{ '--d': '90ms' }}
-          >
-            Syahreza
-            <br />
-            Fisti Ferdian
-            <span
-              aria-hidden="true"
-              className="caret ml-1.5 inline-block h-[0.78em] w-[0.09em] translate-y-[0.08em] bg-accent align-baseline"
-            />
-          </h1>
-
-          <p
-            className="hero-in mt-6 font-mono text-sm text-accent sm:text-[15px]"
-            style={{ '--d': '180ms' }}
-          >
-            Full-stack software engineer.
-          </p>
-
-          <p
-            className="hero-in mt-5 max-w-xl text-base leading-relaxed text-mute sm:text-lg"
-            style={{ '--d': '260ms' }}
-          >
-            I build backend services, data models and the interfaces on top of
-            them. At my current company, {SITE.company}, that means enterprise
-            systems for manufacturing: ERP and warehouse workflows on Laravel,
-            React, PostgreSQL and MongoDB.
-          </p>
-
-          <div
-            className="hero-in mt-9 flex flex-wrap items-center gap-3"
-            style={{ '--d': '340ms' }}
-          >
-            <Link to="/projects" className="btn btn-primary">
-              View projects
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link to="/contact" className="btn btn-ghost">
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              Get in touch
-            </Link>
+            <p className="mt-5 font-mono text-sm text-accent sm:mt-6 sm:text-[15px]">
+              Full-stack software engineer.
+            </p>
           </div>
 
-          <dl
-            className="hero-in mt-14 grid max-w-xl grid-cols-3 border-t border-line"
-            style={{ '--d': '420ms' }}
-          >
-            {STATS.map((s) => (
-              <div
-                key={s.label}
-                className="min-w-0 border-r border-line py-4 pr-2 pl-0 last:border-r-0 sm:pr-4 [&:not(:first-child)]:pl-2 sm:[&:not(:first-child)]:pl-4"
+          <div className="border-t border-line pt-6 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <p className="max-w-[65ch] text-base leading-relaxed text-mute sm:text-lg">
+              I design and ship reliable software end to end—from database
+              schemas and APIs to the interfaces people use every day.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                to="/projects"
+                className="btn btn-primary min-h-11 sm:min-h-0"
               >
-                <dd className="font-mono text-xl font-medium text-ink sm:text-3xl">
-                  {s.value}
-                </dd>
-                <dt className="label mt-1 normal-case! tracking-normal!">
-                  {s.label}
-                </dt>
-              </div>
-            ))}
-          </dl>
+                View projects
+                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCvOpen(true)}
+                className="btn btn-ghost min-h-11 sm:min-h-0"
+              >
+                <Eye className="h-4 w-4" aria-hidden="true" />
+                View CV
+              </button>
+            </div>
 
-          <div
-            className="hero-in mt-2 border-t border-line pt-5"
-            style={{ '--d': '480ms' }}
-          >
-            <p className="label mb-3">Core stack</p>
-            <ul className="flex flex-wrap gap-1.5">
-              {CORE_STACK.map((t) => (
-                <li key={t} className="tag text-xs!">
-                  {t}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4 font-mono text-xs text-mute">
+              <span className="inline-flex items-center gap-2 text-ink">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full bg-ok"
+                />
+                Open to engineering roles &amp; freelance
+              </span>
+              <span className="text-dim">{SITE.locationShort}</span>
+            </div>
           </div>
-        </div>
-
-        <div
-          className="hero-in min-w-0 lg:col-span-5"
-          style={{ '--d': '300ms' }}
-        >
-          <Whoami />
         </div>
       </div>
+
+      {cvOpen && <CvModal onClose={() => setCvOpen(false)} />}
     </section>
   );
 }

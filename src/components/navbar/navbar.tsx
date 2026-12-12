@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X, Download } from 'lucide-react';
+import { Menu, X, Download, Eye } from 'lucide-react';
+import CvModal from '../cv-modal.tsx';
 import { NAV_LINKS, SITE } from '../../site.ts';
 import { Link } from '../../router.tsx';
 import type { SectionId } from '../../types.ts';
@@ -10,6 +11,7 @@ interface NavbarProps {
 
 function Navbar({ active }: NavbarProps) {
   const [open, setOpen] = useState(false);
+  const [cvOpen, setCvOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
 
@@ -58,113 +60,105 @@ function Navbar({ active }: NavbarProps) {
   }, [open]);
 
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-md"
-    >
-      <div ref={barRef} aria-hidden="true" className="scroll-progress" />
-      <nav
-        aria-label="Main navigation"
-        className="container-x flex h-14 items-center justify-between"
+    <>
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-50 border-b border-line bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur-md"
       >
-        <Link
-          to="/"
-          aria-label={`SF ${SITE.handle} — back to top`}
-          className="flex items-center gap-3 font-mono text-sm text-ink"
+        <div ref={barRef} aria-hidden="true" className="scroll-progress" />
+        <nav
+          aria-label="Main navigation"
+          className="container-x flex h-14 items-center justify-between"
         >
-          <span className="grid h-7 w-7 place-items-center border border-line-strong text-[11px] font-semibold text-accent">
-            SF
-          </span>
-          <span className="hidden sm:inline">
+          <Link
+            to="/"
+            aria-label={`${SITE.handle} — back to top`}
+            className="inline-flex min-h-11 items-center font-mono text-sm font-medium text-ink"
+          >
             {SITE.handle.split('.')[0]}
             <span className="text-dim">.my.id</span>
-          </span>
-        </Link>
+          </Link>
 
-        <ul className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => (
-            <li key={link.id}>
-              <Link
-                to={`/${link.id}`}
-                aria-current={active === link.id ? 'true' : undefined}
-                className={`group relative flex items-baseline gap-1.5 px-3 py-2 font-mono text-[13px] transition-colors ${
-                  active === link.id ? 'text-ink' : 'text-mute hover:text-ink'
-                }`}
-              >
-                <span
-                  className={`text-[10px] ${active === link.id ? 'text-accent' : 'text-dim'}`}
-                >
-                  {link.index}
-                </span>
-                {link.label}
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-3 -bottom-px h-px origin-left bg-accent transition-transform duration-300 ${
-                    active === link.id ? 'scale-x-100' : 'scale-x-0'
+          <ul className="hidden items-center gap-1 md:flex">
+            {NAV_LINKS.map((link) => (
+              <li key={link.id}>
+                <Link
+                  to={`/${link.id}`}
+                  aria-current={active === link.id ? 'location' : undefined}
+                  className={`relative flex min-h-11 items-center px-3 py-2 text-sm transition-colors ${
+                    active === link.id ? 'text-ink' : 'text-mute hover:text-ink'
                   }`}
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
+                >
+                  {link.label}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-3 -bottom-px h-px origin-left bg-accent transition-transform duration-300 ${
+                      active === link.id ? 'scale-x-100' : 'scale-x-0'
+                    }`}
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-        <div className="flex items-center gap-2">
-          <a
-            href={SITE.cv}
-            download={SITE.cvFileName}
-            className="btn btn-ghost hidden py-2! text-xs sm:inline-flex"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            CV.pdf
-          </a>
-          <button
-            type="button"
-            className="grid h-9 w-9 place-items-center border border-line-strong text-ink md:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? (
-              <X className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Menu className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-      </nav>
-
-      <div
-        id="mobile-menu"
-        hidden={!open}
-        className="border-t border-line bg-bg md:hidden"
-      >
-        <ul className="container-x py-2">
-          {NAV_LINKS.map((link) => (
-            <li key={link.id} className="border-b border-line last:border-0">
-              <Link
-                to={`/${link.id}`}
-                onClick={() => setOpen(false)}
-                className="flex items-baseline gap-3 py-3.5 font-mono text-sm text-ink"
-              >
-                <span className="text-xs text-accent">{link.index}</span>
-                {link.label}
-              </Link>
-            </li>
-          ))}
-          <li className="py-3">
-            <a
-              href={SITE.cv}
-              download={SITE.cvFileName}
-              className="btn btn-primary w-full justify-center"
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCvOpen(true)}
+              className="btn btn-ghost min-h-11 px-3! py-2! text-xs sm:min-h-9"
             >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              Download CV
-            </a>
-          </li>
-        </ul>
-      </div>
-    </header>
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              CV
+            </button>
+            <button
+              type="button"
+              className="grid h-11 w-11 place-items-center border border-line-strong text-ink md:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              onClick={() => setOpen((v) => !v)}
+            >
+              {open ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </nav>
+
+        <div
+          id="mobile-menu"
+          hidden={!open}
+          className="border-t border-line bg-bg md:hidden"
+        >
+          <ul className="container-x py-2">
+            {NAV_LINKS.map((link) => (
+              <li key={link.id} className="border-b border-line last:border-0">
+                <Link
+                  to={`/${link.id}`}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-11 items-center py-3 text-sm text-ink"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            <li className="py-3">
+              <a
+                href={SITE.cv}
+                download={SITE.cvFileName}
+                className="btn btn-primary min-h-11 w-full justify-center"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download CV
+              </a>
+            </li>
+          </ul>
+        </div>
+      </header>
+      {cvOpen && <CvModal onClose={() => setCvOpen(false)} />}
+    </>
   );
 }
 

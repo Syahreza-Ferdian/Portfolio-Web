@@ -53,11 +53,6 @@
     "techStack": ["Java", "Android Studio", "SQLite", "Firebase"]
   },
   {
-    "title": "Machine Learning",
-    "description": "I have experience in developing machine learning models and integrating them into functional applications. My expertise includes building and deploying predictive models, working with imbalanced datasets, and creating user-friendly interfaces to make AI accessible. I specialize in projects involving image classification, data preprocessing, and end-to-end ML application deployment.",
-    "techStack": ["Python", "Keras", "TensorFlow", "Flask", "NumPy"]
-  },
-  {
     "title": "GTA San Andreas Multiplayer Gamemode Development",
     "description": "I have experience in developing custom game modes for Grand Theft Auto: San Andreas Multiplayer (SA-MP), focusing on creating unique and engaging game modes that offer players a fun and immersive experience. My expertise includes scripting custom features, optimizing server performance, managing player interactions within the game environment, and work with various plugins and tools to enhance the gameplay",
     "techStack": [
