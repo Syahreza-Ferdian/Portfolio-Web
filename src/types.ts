@@ -28,6 +28,7 @@ export interface ProjectDetailData {
   tagline?: string;
   role?: string;
   status?: string;
+  repositoryLabel?: string;
   problem?: string | string[];
   solution?: string | string[];
   features?: Array<ProjectFeature | string>;
