@@ -3,6 +3,7 @@ import { ArrowDownUp } from 'lucide-react';
 import SectionHead from '../section-head.tsx';
 import { FeaturedProject, ProjectRow } from './projectcard.tsx';
 import rawProjects from './projects.json';
+import { startTime } from '../../routes.ts';
 import type { Project } from '../../types.ts';
 
 const projectsData = rawProjects as Project[];
@@ -30,30 +31,6 @@ const FILTERS: FilterOption[] = [
     matches: ['ESP32', 'Pawn Programming', 'MQTT'],
   },
 ];
-
-const MONTHS: Record<string, number> = {
-  jan: 0,
-  feb: 1,
-  mar: 2,
-  apr: 3,
-  may: 4,
-  jun: 5,
-  jul: 6,
-  aug: 7,
-  sep: 8,
-  oct: 9,
-  nov: 10,
-  dec: 11,
-};
-
-// "Nov 2024 - Now" / "June 2023 - July 2023" → timestamp, without relying on
-// engine-specific Date string parsing.
-function startTime(dateStr: string): number {
-  const [mon, year] = dateStr.split(' - ')[0].trim().split(/\s+/);
-  const m = MONTHS[mon.slice(0, 3).toLowerCase()];
-  const y = parseInt(year, 10);
-  return Number.isNaN(y) || m === undefined ? 0 : new Date(y, m, 1).getTime();
-}
 
 function Portfolio() {
   const [sort, setSort] = useState<'newest' | 'oldest'>('newest');
