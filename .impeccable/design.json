@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T02:16:00+07:00",
+  "title": "Design System: syahreza.my.id",
+  "extensions": {
+    "colorMeta": {
+      "signal-amber": {
+        "role": "primary",
+        "displayName": "Signal Amber",
+        "canonical": "#f5a524",
+        "tonalRamp": ["#2d1d04", "#553708", "#85560d", "#b87914", "#f5a524", "#ffb840", "#ffd180", "#fff0d1"]
+      },
+      "obsidian-canvas": {
+        "role": "neutral",
+        "displayName": "Obsidian Canvas",
+        "canonical": "#0b0c0e",
+        "tonalRamp": ["#0b0c0e", "#101215", "#16191d", "#22262c", "#545d69", "#8b95a1", "#9ba4ae", "#e8ebee"]
+      },
+      "confirm-emerald": {
+        "role": "semantic",
+        "displayName": "Confirm Emerald",
+        "canonical": "#5fd08a",
+        "tonalRamp": ["#0e2818", "#1a4a2c", "#297245", "#3da365", "#5fd08a", "#8be0ab", "#b8efd0", "#e4faed"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero name headline only." },
+      "section-heading": { "displayName": "Section Heading", "purpose": "Top-level section h2 headings." },
+      "sub-heading": { "displayName": "Sub-heading", "purpose": "Sub-section h3 headings and case-study blocks." },
+      "body": { "displayName": "Body", "purpose": "Prose and descriptions capped at 65ch." },
+      "label": { "displayName": "Label", "purpose": "Sentence-case sans-serif key-value metadata labels." },
+      "mono-meta": { "displayName": "Mono Meta", "purpose": "Technical content: dates, stack tags, email, filenames." }
+    },
+    "shadows": [
+      {
+        "name": "none",
+        "value": "none",
+        "purpose": "Flat tonal layering with 1px hairlines; no drop shadows."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Scroll-reveal entrances and link underline transitions."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary CTA for viewing projects, downloading CV, and submitting the contact form.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">View projects</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 2px; padding: 0.65rem 1.1rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.8125rem; font-weight: 500; line-height: 1; background: #f5a524; color: #0b0c0e; border: 1px solid #f5a524; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, transform 0.2s; } .ds-btn-primary:hover { background: #ffb840; border-color: #ffb840; } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid #f5a524; outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action button (View CV, Open PDF in new tab, Preview CV).",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">View CV</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 2px; padding: 0.65rem 1.1rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.8125rem; font-weight: 500; line-height: 1; background: transparent; color: #e8ebee; border: 1px solid #545d69; cursor: pointer; transition: color 0.2s, border-color 0.2s, transform 0.2s; } .ds-btn-ghost:hover { border-color: #f5a524; color: #f5a524; } .ds-btn-ghost:active { transform: translateY(1px); } .ds-btn-ghost:focus-visible { outline: 2px solid #f5a524; outline-offset: 3px; }"
+    },
+    {
+      "name": "Stack Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Non-interactive technical stack badge (11px minimum).",
+      "html": "<span class=\"ds-tag\">PostgreSQL</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; border: 1px solid #22262c; background: #101215; padding: 0.125rem 0.5rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.6875rem; line-height: 1.5; color: #9ba4ae; border-radius: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "High-contrast 3:1 bordered form field with visible accent focus ring.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Your name\" />",
+      "css": ".ds-input { width: 100%; border: 1px solid #545d69; background: #0b0c0e; padding: 0.75rem 0.875rem; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.875rem; color: #e8ebee; border-radius: 2px; transition: border-color 0.2s; } .ds-input::placeholder { color: #8b95a1; } .ds-input:focus { border-color: #f5a524; } .ds-input:focus-visible { outline: 2px solid #f5a524; outline-offset: 3px; }"
+    },
+    {
+      "name": "Reading Block",
+      "kind": "card",
+      "refersTo": "tag",
+      "description": "Non-interactive reading block (Capabilities, Key features) with subtle hairline hover.",
+      "html": "<div class=\"ds-reading-block\"><h4 class=\"ds-reading-title\">Back End Web Development</h4><p class=\"ds-reading-desc\">RESTful APIs, database schemas, and server-side performance.</p></div>",
+      "css": ".ds-reading-block { border-top: 1px solid #22262c; padding-top: 1.25rem; transition: border-color 0.2s; } .ds-reading-block:hover { border-top-color: rgba(245, 165, 36, 0.45); } .ds-reading-title { margin: 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 1rem; font-weight: 500; color: #e8ebee; } .ds-reading-desc { margin: 0.5rem 0 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.875rem; line-height: 1.6; color: #9ba4ae; transition: color 0.2s; } .ds-reading-block:hover .ds-reading-desc { color: rgba(232, 235, 238, 0.9); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Technical Monograph",
+    "overview": "The interface is designed like a calm, authoritative engineering document written by a senior engineer: restrained, precise, and free of ornamental noise. Hierarchy is carried by typographic scale, generous whitespace, and a 65-character reading measure rather than nested boxes, decorative numbering, or synthetic terminal chrome.\n\nEvery surface stays dark and low-glare so long-form technical case studies and tabular metadata read comfortably, while a single warm accent marks primary actions and clickable navigation. Motion is limited to subtle scroll-reveal entrances and a reading progress indicator, honoring prefers-reduced-motion everywhere.",
+    "keyCharacteristics": [
+      "Dark, flat tonal surfaces separated by 1px hairlines and generous vertical rhythm.",
+      "Strict separation between clickable amber action cues and quiet reading-focus hover states.",
+      "Monospace reserved exclusively for technical content (stack tags, dates, email, filenames, status).",
+      "Minimum 11px floor for all functional text and >= 44x44px touch targets on mobile."
+    ],
+    "rules": [
+      {
+        "name": "The Action-Color Rule",
+        "body": "Reserve Signal Amber text and underline/arrow motion strictly for interactive, clickable targets (links, buttons, active tabs). Non-interactive reading blocks (Capabilities, Key features, Experience items) may brighten their top hairline or body contrast on hover, never their heading text to Signal Amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast-Boundary Rule",
+        "body": "Decorative row dividers use Hairline; interactive controls (inputs, buttons, filter toggles, modal close buttons) must use Control Border (>= 3:1 against Obsidian Canvas).",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep all functional UI text at >= 11px (0.6875rem) and all interactive touch targets at >= 44x44px on touch viewports.",
+      "Do cap prose and description containers at max-w-[65ch] with text-wrap: pretty, and apply text-wrap: balance to headings.",
+      "Do format all dates consistently as Mon YYYY (e.g., Apr 2026 - Present).",
+      "Do keep modal focus trapped and restored to the trigger element via useDialogFocus."
+    ],
+    "donts": [
+      "Don't add tracked-caps kickers or decorative numbering (01 / ABOUT, F-01, FIG.01, SF-01) above headings or images.",
+      "Don't wrap static content blocks (portraits, contact forms, feature lists) in uniform bordered boxes or .crop-marks.",
+      "Don't use always-on animations (blinking carets, pulsing/pinging dots, or staggered hero blur choreography).",
+      "Don't turn non-interactive headings to Signal Amber on hover or strip :focus-visible outlines with outline-none."
+    ]
+  }
+}

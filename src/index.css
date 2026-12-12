@@ -148,9 +148,6 @@
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
-  .btn:active {
-    transform: translateY(1px);
-  }
   .btn:active:not(:disabled) {
     transform: translateY(1px);
   }
