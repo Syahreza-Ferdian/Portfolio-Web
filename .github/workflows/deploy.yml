@@ -27,6 +27,8 @@ jobs:
         run: npm run sitemap
 
       - name: Build React App
+        env:
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
         run: npm run build
 
       - name: Deploy to AWS VM Via SSH
