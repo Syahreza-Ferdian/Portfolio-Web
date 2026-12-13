@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Navbar from './components/navbar/navbar.tsx';
 import Footer from './components/footer.tsx';
+import ChatLauncher from './components/chat/chat-launcher.tsx';
 import Home from './components/home.tsx';
 import ProjectDetail from './components/portfolio/project-detail.tsx';
 import NotFound from './components/not-found.tsx';
@@ -47,6 +48,7 @@ function Shell() {
           {route.type === 'notfound' && <NotFound />}
         </main>
         <Footer />
+        <ChatLauncher />
       </div>
     </>
   );
