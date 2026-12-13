@@ -4,7 +4,8 @@ export interface Env {
   GEMINI_API_KEY: string;
   TURNSTILE_SECRET_KEY?: string;
   SESSION_SECRET?: string;
-  GEMINI_MODEL: string;
+  GEMINI_MODELS?: string;
+  GEMINI_FALLBACK_MODELS?: string;
   MAX_INPUT_CHARS: string;
   MAX_HISTORY_MESSAGES: string;
   MAX_TOKENS: string;
@@ -189,7 +190,7 @@ async function checkAndIncrementLimits(
   ip: string,
   ipHourlyLimit: number,
   globalDailyLimit: number
-): Promise<{ allowed: boolean; reason?: string }> {
+): Promise<{ allowed: boolean; reason?: string; requestIndex?: number }> {
   const now = new Date();
   // Google AI Studio daily quotas reset at midnight Pacific Time.
   const dayKey = new Intl.DateTimeFormat('en-CA', {
@@ -226,7 +227,35 @@ async function checkAndIncrementLimits(
     kv.put(ipKvKey, String(ipCount + 1), { expirationTtl: 3600 }),
   ]);
 
-  return { allowed: true };
+  return { allowed: true, requestIndex: globalCount };
+}
+
+function parseModelList(raw?: string): string[] {
+  if (!raw) return [];
+  return raw
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean);
+}
+
+function buildModelOrder(
+  primary: string[],
+  fallback: string[],
+  requestIndex: number
+): string[] {
+  const ordered: string[] = [];
+  if (primary.length > 0) {
+    const start = Math.abs(requestIndex) % primary.length;
+    for (let i = 0; i < primary.length; i++) {
+      ordered.push(primary[(start + i) % primary.length]);
+    }
+  }
+  for (const model of fallback) {
+    if (!ordered.includes(model)) {
+      ordered.push(model);
+    }
+  }
+  return ordered;
 }
 
 function sanitizeHistory(
@@ -372,6 +401,7 @@ export default {
     }
 
     // Enforce per-IP hourly and global daily quotas inside the Worker.
+    let requestIndex = Math.floor(Date.now() / 1000);
     if (env.RATE_LIMIT_KV) {
       const limitCheck = await checkAndIncrementLimits(
         env.RATE_LIMIT_KV,
@@ -389,6 +419,26 @@ export default {
           429
         );
       }
+      if (typeof limitCheck.requestIndex === 'number') {
+        requestIndex = limitCheck.requestIndex;
+      }
+    }
+
+    const primaryModels = parseModelList(env.GEMINI_MODELS);
+    const fallbackModels = parseModelList(env.GEMINI_FALLBACK_MODELS);
+    const modelsToTry = buildModelOrder(
+      primaryModels,
+      fallbackModels,
+      requestIndex
+    );
+
+    if (modelsToTry.length === 0) {
+      return jsonResponse(
+        {
+          error: `No AI models are configured. Please email ${CONTACT_EMAIL}.`,
+        },
+        503
+      );
     }
 
     const history = sanitizeHistory(body.history, maxHistory, maxInputChars);
@@ -399,31 +449,47 @@ export default {
       { role: 'user' as const, content: message },
     ];
 
-    const geminiResponse = await fetch(GEMINI_API_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.GEMINI_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: env.GEMINI_MODEL,
-        messages,
-        max_tokens: maxTokens,
-        temperature: 0.4,
-        stream: true,
-      }),
-    });
+    let geminiResponse: Response | null = null;
+    let lastStatus = 502;
 
-    if (geminiResponse.status === 429) {
-      return jsonResponse(
-        {
-          error: `Chat is currently busy. Please try again in a moment or email ${CONTACT_EMAIL}.`,
+    for (const model of modelsToTry) {
+      const res = await fetch(GEMINI_API_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.GEMINI_API_KEY}`,
+          'Content-Type': 'application/json',
         },
-        429
-      );
+        body: JSON.stringify({
+          model,
+          messages,
+          max_tokens: maxTokens,
+          temperature: 0.4,
+          stream: true,
+        }),
+      });
+
+      if (res.ok && res.body) {
+        geminiResponse = res;
+        break;
+      }
+
+      lastStatus = res.status;
+      // Retry next model only on rate limit, overload, or retired model ID.
+      if (res.status === 429 || res.status === 503 || res.status === 404) {
+        continue;
+      }
+      break;
     }
 
-    if (!geminiResponse.ok || !geminiResponse.body) {
+    if (!geminiResponse || !geminiResponse.body) {
+      if (lastStatus === 429) {
+        return jsonResponse(
+          {
+            error: `Chat is currently busy. Please try again in a moment or email ${CONTACT_EMAIL}.`,
+          },
+          429
+        );
+      }
       return jsonResponse(
         {
           error: `Unable to reach the assistant right now. Please contact ${CONTACT_EMAIL}.`,
