@@ -9,12 +9,15 @@ routes = [
 
 [vars]
 # Check https://ai.google.dev/gemini-api/docs/models for active models before deploying.
-GEMINI_MODEL = "gemini-3.5-flash-lite"
+# Primary pool (round-robin): 15 RPM / 500 RPD each -> 30 RPM / 1,000 RPD combined.
+GEMINI_MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
+# Emergency fallback pool if all primary models return 429/503.
+GEMINI_FALLBACK_MODELS = "gemini-3.8-flash,gemini-3.6-flash,gemini-3-flash"
 MAX_INPUT_CHARS = "500"
 MAX_HISTORY_MESSAGES = "6"
 MAX_TOKENS = "700"
-IP_HOURLY_LIMIT = "10"
-GLOBAL_DAILY_LIMIT = "350"
+IP_HOURLY_LIMIT = "15"
+GLOBAL_DAILY_LIMIT = "750"
 ALLOWED_HOSTNAME = "syahreza.my.id"
 
 # Create with: npx wrangler kv namespace create RATE_LIMIT_KV
