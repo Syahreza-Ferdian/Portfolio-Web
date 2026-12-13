@@ -1,0 +1,24 @@
+name = "portfolio-chat-worker"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+
+# Route for production custom domain (uncomment and set zone_name when deploying):
+routes = [
+  { pattern = "syahreza.my.id/api/chat", zone_name = "syahreza.my.id" }
+]
+
+[vars]
+# Check https://ai.google.dev/gemini-api/docs/models for active models before deploying.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+MAX_INPUT_CHARS = "500"
+MAX_HISTORY_MESSAGES = "6"
+MAX_TOKENS = "700"
+IP_HOURLY_LIMIT = "10"
+GLOBAL_DAILY_LIMIT = "350"
+ALLOWED_HOSTNAME = "syahreza.my.id"
+
+# Create with: npx wrangler kv namespace create RATE_LIMIT_KV
+# Then replace the id below before deploying.
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "f97cbb543a69469782f6785d4915112b"
