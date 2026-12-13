@@ -59,7 +59,6 @@ const PROMPT_POOL = [
   'What public projects has he built on GitHub?',
   'How can I discuss salary or schedule an interview?',
   'Where can I find his GitHub and LinkedIn?',
-  'Where did he study and what was his thesis about?',
 ] as const;
 
 function pickSuggestedPrompts(count = 3): string[] {
@@ -86,7 +85,11 @@ function loadTurnstileScript(): Promise<void> {
       existing.addEventListener('load', () => resolve(), { once: true });
       existing.addEventListener(
         'error',
-        () => reject(new Error('Failed to load verification script.')),
+        () => {
+          turnstileScriptPromise = null;
+          existing.remove();
+          reject(new Error('Failed to load verification script.'));
+        },
         { once: true }
       );
       return;
@@ -99,8 +102,11 @@ function loadTurnstileScript(): Promise<void> {
     script.defer = true;
     script.dataset.turnstileScript = 'true';
     script.onload = () => resolve();
-    script.onerror = () =>
+    script.onerror = () => {
+      turnstileScriptPromise = null;
+      script.remove();
       reject(new Error('Failed to load verification script.'));
+    };
     document.head.appendChild(script);
   });
 
@@ -114,6 +120,7 @@ function ChatPanel({ onClose }: ChatPanelProps) {
   );
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileReady, setTurnstileReady] = useState(!TURNSTILE_SITE_KEY);
@@ -125,6 +132,10 @@ function ChatPanel({ onClose }: ChatPanelProps) {
   const turnstileBoxRef = useRef<HTMLDivElement>(null);
   const turnstileWidgetIdRef = useRef<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const wasStreamingRef = useRef(false);
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  const shouldAutoScrollRef = useRef(true);
 
   useDialogFocus(dialogRef, inputRef, onClose);
 
@@ -174,12 +185,34 @@ function ChatPanel({ onClose }: ChatPanelProps) {
     };
   }, []);
 
-  // Scroll to bottom when messages update.
+  // Scroll to bottom when messages update, unless the user scrolled up to read.
   useEffect(() => {
     const el = listRef.current;
-    if (el) {
+    if (el && shouldAutoScrollRef.current) {
       el.scrollTop = el.scrollHeight;
     }
+  }, [messages, streaming]);
+
+  const handleListScroll = () => {
+    const el = listRef.current;
+    if (!el) return;
+    shouldAutoScrollRef.current =
+      el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+  };
+
+  // Announce streaming start and final completed reply without token-by-token chatter.
+  useEffect(() => {
+    if (streaming && !wasStreamingRef.current) {
+      setLiveAnnouncement('Laras is replying.');
+    } else if (!streaming && wasStreamingRef.current) {
+      const lastAssistant = [...messages]
+        .reverse()
+        .find((m) => m.role === 'assistant' && m.content.trim().length > 0);
+      if (lastAssistant) {
+        setLiveAnnouncement(`Laras: ${lastAssistant.content}`);
+      }
+    }
+    wasStreamingRef.current = streaming;
   }, [messages, streaming]);
 
   const resetTurnstile = useCallback(() => {
@@ -216,10 +249,11 @@ function ChatPanel({ onClose }: ChatPanelProps) {
         content: text,
       };
       const assistantId = `a-${Date.now()}`;
-      const historyPayload = messages
+      const historyPayload = messagesRef.current
         .slice(-MAX_HISTORY_TO_SEND)
         .map(({ role, content }) => ({ role, content }));
 
+      shouldAutoScrollRef.current = true;
       setMessages((prev) => [
         ...prev,
         userMsg,
@@ -327,7 +361,7 @@ function ChatPanel({ onClose }: ChatPanelProps) {
         setStreaming(false);
       }
     },
-    [messages, resetTurnstile, sessionVerified, streaming, turnstileToken]
+    [resetTurnstile, sessionVerified, streaming, turnstileToken]
   );
 
   const handleSubmit = (e: FormEvent) => {
@@ -347,6 +381,7 @@ function ChatPanel({ onClose }: ChatPanelProps) {
     setMessages([]);
     setSuggestedPrompts(pickSuggestedPrompts(3));
     setError(null);
+    setLiveAnnouncement('');
     setStreaming(false);
     inputRef.current?.focus();
   };
@@ -366,195 +401,211 @@ function ChatPanel({ onClose }: ChatPanelProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="chat-panel-title"
-      className="enter fixed inset-x-3 bottom-3 top-16 z-60 flex flex-col border border-line-strong bg-surface shadow-[0_20px_50px_rgba(0,0,0,0.65)] sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(600px,calc(100dvh-5rem))] sm:w-[min(420px,calc(100vw-2.5rem))]"
+      onClick={onClose}
+      className="fixed inset-0 z-60 bg-black/65 backdrop-blur-[2px]"
     >
-      {/* Header */}
-      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span aria-hidden="true" className="h-2 w-2 shrink-0 bg-accent" />
-            <h2 id="chat-panel-title" className="text-sm font-medium text-ink">
-              Laras
-            </h2>
-            <span className="font-mono text-[11px] text-dim">
-              · Portfolio Q&amp;A
-            </span>
-          </div>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="enter fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[max(4rem,env(safe-area-inset-top))] flex flex-col border border-line-strong bg-surface sm:left-auto sm:top-auto sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-[max(1.25rem,env(safe-area-inset-right))] sm:h-[min(600px,calc(100dvh-5rem-env(safe-area-inset-bottom)))] sm:w-[min(420px,calc(100vw-2.5rem-env(safe-area-inset-right)))]"
+      >
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {liveAnnouncement}
         </div>
+        {/* Header */}
+        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 bg-accent" />
+              <h2
+                id="chat-panel-title"
+                className="text-sm font-medium text-ink"
+              >
+                Laras
+              </h2>
+              <span className="font-mono text-[11px] text-dim">
+                · Portfolio Q&amp;A
+              </span>
+            </div>
+          </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          {messages.length > 0 && (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClear}
+                aria-label="Clear conversation"
+                title="Clear conversation"
+                className="grid h-11 w-11 place-items-center rounded-[2px] border border-line text-mute transition-colors hover:border-line-strong hover:text-ink sm:pointer-fine:h-8 sm:pointer-fine:w-8"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
-              onClick={handleClear}
-              aria-label="Clear conversation"
-              title="Clear conversation"
-              className="grid h-11 w-11 place-items-center border border-line text-mute transition-colors hover:border-line-strong hover:text-ink sm:h-8 sm:w-8"
+              onClick={onClose}
+              aria-label="Close assistant"
+              className="grid h-11 w-11 place-items-center rounded-[2px] border border-line-strong text-mute transition-colors hover:border-accent hover:text-ink sm:pointer-fine:h-8 sm:pointer-fine:w-8"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close assistant"
-            className="grid h-11 w-11 place-items-center border border-line-strong text-mute transition-colors hover:border-accent hover:text-ink sm:h-8 sm:w-8"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-      </header>
+          </div>
+        </header>
 
-      {/* Message stream */}
-      <div
-        ref={listRef}
-        aria-live="polite"
-        className="flex-1 space-y-4 overflow-y-auto px-4 py-4"
-      >
-        {messages.length === 0 ? (
-          <div className="space-y-5">
-            <div className="border border-line bg-raised p-3.5 text-sm leading-relaxed text-mute">
-              <p className="text-ink">
-                Hi, I&apos;m Laras — Syahreza&apos;s portfolio assistant.
-              </p>
-              <p className="mt-1.5">
-                Ask me about his production systems, backend architecture, or
-                experience, and I&apos;ll give you a concise, grounded answer.
-              </p>
-            </div>
+        {/* Message stream */}
+        <div
+          ref={listRef}
+          onScroll={handleListScroll}
+          role="log"
+          aria-live="off"
+          aria-busy={streaming}
+          aria-label="Chat messages"
+          className="flex-1 space-y-4 overflow-y-auto px-4 py-4"
+        >
+          {messages.length === 0 ? (
+            <div className="space-y-5">
+              <div className="border border-line bg-raised p-3.5 text-sm leading-relaxed text-mute">
+                <p className="text-ink">
+                  Hi, I&apos;m Laras — Syahreza&apos;s portfolio assistant.
+                </p>
+                <p className="mt-1.5">
+                  Ask me about his production systems, backend architecture, or
+                  experience, and I&apos;ll give you a concise, grounded answer.
+                </p>
+              </div>
 
-            <div className="space-y-2">
-              <p className="font-mono text-[11px] text-dim">
-                Suggested questions
-              </p>
-              <div className="flex flex-col gap-2">
-                {suggestedPrompts.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    disabled={streaming || needsVerification}
-                    onClick={() => void sendMessage(prompt)}
-                    className="min-h-11 border border-line bg-bg px-3 py-2 text-left text-xs text-mute transition-colors hover:border-accent hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9"
-                  >
-                    {prompt}
-                  </button>
-                ))}
+              <div className="space-y-2">
+                <p className="font-mono text-[11px] text-dim">
+                  Suggested questions
+                </p>
+                <div className="flex flex-col gap-2">
+                  {suggestedPrompts.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      disabled={streaming || needsVerification}
+                      onClick={() => void sendMessage(prompt)}
+                      className="min-h-11 rounded-[2px] border border-line bg-bg px-3 py-2 text-left text-xs text-mute transition-colors hover:border-accent hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 sm:pointer-fine:min-h-9"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        ) : (
-          messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex flex-col ${
-                msg.role === 'user' ? 'items-end' : 'items-start'
-              }`}
-            >
-              <span className="mb-1 font-mono text-[11px] text-dim">
-                {msg.role === 'user' ? 'You' : 'Laras'}
-              </span>
+          ) : (
+            messages.map((msg) => (
               <div
-                className={`max-w-[90%] px-3.5 py-2.5 text-sm leading-relaxed ${
-                  msg.role === 'user'
-                    ? 'whitespace-pre-wrap border border-line-strong bg-raised text-ink'
-                    : 'border border-line bg-bg text-ink'
+                key={msg.id}
+                className={`flex flex-col ${
+                  msg.role === 'user' ? 'items-end' : 'items-start'
                 }`}
               >
-                {msg.content ? (
-                  msg.role === 'assistant' ? (
-                    <MarkdownText content={msg.content} />
+                <span className="mb-1 font-mono text-[11px] text-dim">
+                  {msg.role === 'user' ? 'You' : 'Laras'}
+                </span>
+                <div
+                  className={`min-w-0 max-w-[90%] wrap-anywhere px-3.5 py-2.5 text-sm leading-relaxed ${
+                    msg.role === 'user'
+                      ? 'whitespace-pre-wrap border border-line-strong bg-raised text-ink'
+                      : 'border border-line bg-bg text-ink'
+                  }`}
+                >
+                  {msg.content ? (
+                    msg.role === 'assistant' ? (
+                      <MarkdownText content={msg.content} />
+                    ) : (
+                      msg.content
+                    )
                   ) : (
-                    msg.content
-                  )
-                ) : (
-                  <span className="font-mono text-xs text-dim">
-                    Thinking...
-                  </span>
-                )}
+                    <span className="font-mono text-xs text-dim">
+                      Thinking...
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-          ))
-        )}
+            ))
+          )}
 
-        {error && (
-          <div
-            role="alert"
-            className="border border-accent/50 bg-accent-soft px-3.5 py-2.5 text-xs leading-relaxed text-ink"
-          >
-            {error}
-          </div>
-        )}
-      </div>
-
-      {/* Composer + Turnstile + Disclosures */}
-      <form
-        onSubmit={handleSubmit}
-        className="border-t border-line bg-surface px-4 py-3"
-      >
-        {TURNSTILE_SITE_KEY && !sessionVerified && (
-          <div className="mb-2.5">
-            <div ref={turnstileBoxRef} className="min-h-8" />
-            {!turnstileReady && (
-              <p className="font-mono text-[11px] text-dim">
-                Loading verification...
-              </p>
-            )}
-          </div>
-        )}
-
-        <div className="flex items-end gap-2">
-          <div className="relative flex-1">
-            <label htmlFor="chat-input" className="sr-only">
-              Ask a question about Syahreza&apos;s work
-            </label>
-            <textarea
-              ref={inputRef}
-              id="chat-input"
-              rows={2}
-              value={input}
-              maxLength={MAX_INPUT_CHARS}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask about projects, stack, or experience..."
-              disabled={streaming}
-              className="w-full resize-none border border-line-strong bg-bg px-3 py-2 text-sm text-ink placeholder:text-dim focus:border-accent focus:outline-none disabled:opacity-50"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={!canSend}
-            aria-label="Send message"
-            className="btn btn-primary h-11 w-11 shrink-0 justify-center p-0!"
-          >
-            <ArrowUp className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-dim">
-          <span>
-            AI-generated, may be inaccurate · Processed via Google Gemini AI
-          </span>
-          <div className="flex items-center gap-3 font-mono">
-            {input.length > 350 && (
-              <span
-                className={
-                  input.length >= MAX_INPUT_CHARS ? 'text-accent' : 'text-dim'
-                }
-              >
-                {input.length}/{MAX_INPUT_CHARS}
-              </span>
-            )}
-            <a
-              href={`mailto:${SITE.email}`}
-              className="inline-flex items-center gap-1 text-mute transition-colors hover:text-accent"
+          {error && (
+            <div
+              role="alert"
+              className="border border-accent/50 bg-accent-soft px-3.5 py-2.5 text-xs leading-relaxed text-ink"
             >
-              <Mail className="h-3 w-3" aria-hidden="true" />
-              <span>{SITE.email}</span>
-            </a>
-          </div>
+              {error}
+            </div>
+          )}
         </div>
-      </form>
+
+        {/* Composer + Turnstile + Disclosures */}
+        <form
+          onSubmit={handleSubmit}
+          className="border-t border-line bg-surface px-4 py-3"
+        >
+          {TURNSTILE_SITE_KEY && !sessionVerified && (
+            <div className="mb-2.5">
+              <div ref={turnstileBoxRef} className="min-h-8" />
+              {!turnstileReady && (
+                <p className="font-mono text-[11px] text-dim">
+                  Loading verification...
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="flex items-end gap-2">
+            <div className="relative flex-1">
+              <label htmlFor="chat-input" className="sr-only">
+                Ask a question about Syahreza&apos;s work
+              </label>
+              <textarea
+                ref={inputRef}
+                id="chat-input"
+                rows={2}
+                value={input}
+                maxLength={MAX_INPUT_CHARS}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask about projects, stack, or experience..."
+                disabled={streaming}
+                className="w-full resize-none border border-line-strong bg-bg px-3 py-2 text-sm text-ink placeholder:text-dim focus:border-accent disabled:opacity-50"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={!canSend}
+              aria-label="Send message"
+              className="btn btn-primary h-11 w-11 shrink-0 justify-center p-0!"
+            >
+              <ArrowUp className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-dim">
+            <span>
+              AI-generated, may be inaccurate · Processed via Google Gemini AI
+            </span>
+            <div className="flex items-center gap-3 font-mono">
+              {input.length > 350 && (
+                <span
+                  className={
+                    input.length >= MAX_INPUT_CHARS ? 'text-accent' : 'text-dim'
+                  }
+                >
+                  {input.length}/{MAX_INPUT_CHARS}
+                </span>
+              )}
+              <a
+                href={`mailto:${SITE.email}`}
+                className="inline-flex items-center gap-1 text-mute transition-colors hover:text-accent"
+              >
+                <Mail className="h-3 w-3" aria-hidden="true" />
+                <span>{SITE.email}</span>
+              </a>
+            </div>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
