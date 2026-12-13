@@ -111,10 +111,64 @@
   },
   {
     "title": "Portfolio Website",
-    "date": "Nov 2024 - Now",
-    "description": "This website. A redesign built as a prerendered React single-page app with scroll-driven motion, structured data for search, and a contact form wired to an email service. Deployed to a VM through a GitHub Actions pipeline.",
+    "date": "Nov 2023 - Now",
+    "featured": true,
+    "description": "This website. A prerendered React and TypeScript single-page app with scroll-driven motion, structured SEO data, EmailJS contact form, and a lazy-loaded AI Q&A assistant backed by a Cloudflare Worker, Turnstile, KV rate limits, and Google Gemini API.",
     "repositoryLink": "https://github.com/Syahreza-Ferdian/Portfolio-Web",
-    "techStack": ["React JS", "Vite", "Tailwind CSS", "JavaScript"]
+    "techStack": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "Cloudflare Workers",
+      "Gemini API"
+    ],
+    "slug": "portfolio-website",
+    "detail": {
+      "tagline": "A prerendered React portfolio with an edge-backed AI Q&A assistant, Turnstile session verification, and KV rate limiting.",
+      "role": "Full Stack Developer",
+      "status": "In production",
+      "problem": [
+        "Hiring managers and technical recruiters typically spend 30-60 seconds scanning a portfolio, needing fast access to CV, projects, and contact options, as well as a quick way to ask cross-project questions.",
+        "Adding an AI Q&A feature to a static site introduces API key exposure, quota abuse, and bundle size risks if not isolated behind an edge proxy."
+      ],
+      "solution": [
+        "Built a static, prerendered React + TypeScript + Tailwind CSS application deployed to a VM via GitHub Actions, paired with a same-origin Cloudflare Worker.",
+        "The chat UI is lazy-loaded only when opened so initial load and Lighthouse performance stay unaffected. The Worker enforces strict input/history sanitization, verifies Cloudflare Turnstile once per session using an IP-bound HMAC-SHA256 HttpOnly cookie, applies KV-backed per-IP hourly and global daily limits, and streams responses from Google Gemini API with round-robin and automatic model fallback."
+      ],
+      "features": [
+        {
+          "title": "Prerendered static SPA",
+          "description": "Build-time SSR prerendering for all routes with zero initial bundle overhead from the lazy-loaded chat panel."
+        },
+        {
+          "title": "Grounded streaming Q&A",
+          "description": "SSE streaming with lightweight XSS-safe Markdown rendering, grounded strictly in public portfolio facts."
+        },
+        {
+          "title": "Multi-model round-robin & fallback",
+          "description": "Balances traffic across Gemini Flash Lite models and fails over automatically on 429 or 503 responses."
+        },
+        {
+          "title": "Turnstile & IP-bound session cookie",
+          "description": "Visitors verify Turnstile once per 30-minute session via an HMAC-SHA256 HttpOnly cookie bound to their IP."
+        },
+        {
+          "title": "KV rate limiting",
+          "description": "Per-IP hourly and global daily quotas aligned with Pacific Time resets, layered behind Cloudflare WAF rules."
+        }
+      ],
+      "stack": {
+        "Frontend": ["React", "TypeScript", "Vite", "Tailwind CSS"],
+        "Edge & AI": [
+          "Cloudflare Workers",
+          "Cloudflare KV",
+          "Cloudflare Turnstile",
+          "Google Gemini API"
+        ],
+        "Deployment": ["GitHub Actions", "Nginx"]
+      }
+    }
   },
   {
     "title": "Friend Recommendation System",
