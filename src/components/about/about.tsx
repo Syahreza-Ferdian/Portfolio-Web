@@ -164,7 +164,22 @@ function About() {
                   >
                     <dt className="label">{item.label}</dt>
                     <dd className="mt-1 max-w-[65ch] text-sm leading-relaxed text-ink">
-                      {item.value}
+                      {item.href ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group inline-flex min-h-11 items-start gap-1.5 text-ink transition-colors hover:text-accent sm:min-h-0"
+                        >
+                          <span className="link-underline">{item.value}</span>
+                          <ArrowUpRight
+                            className="mt-1 h-3.5 w-3.5 shrink-0 text-dim transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      ) : (
+                        item.value
+                      )}
                     </dd>
                   </div>
                 ))}

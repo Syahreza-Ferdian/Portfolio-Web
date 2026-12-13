@@ -65,6 +65,7 @@ export interface Skill {
 export interface EducationHighlight {
   label: string;
   value: string;
+  href?: string;
 }
 
 export interface EducationEntry {
