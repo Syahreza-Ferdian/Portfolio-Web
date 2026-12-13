@@ -6,7 +6,9 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 
 export default [
-  { ignores: ['dist', 'dist-server'] },
+  {
+    ignores: ['dist', 'dist-server', 'worker/.wrangler', 'worker/node_modules'],
+  },
 
   // ESLint JS
   js.configs.recommended,

@@ -13,6 +13,8 @@ dist-ssr
 dist-server
 *.local
 .env
+.dev.vars
+.wrangler
 setup.txt
 README.new.md
 .gemini
